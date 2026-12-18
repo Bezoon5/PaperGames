@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paper Games</title>
+<meta name="description" content="Hand-drawn pencil-and-paper games for one or two phones: noughts and crosses, hangman, dots and boxes, four in a row and battleships.">
+<meta name="theme-color" content="#fbf8ef">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Paper Games">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@700&family=Patrick+Hand&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background-color:#fbf8ef;
+  background-image:
+    linear-gradient(to right, transparent 30px, rgba(226,90,90,.55) 30px, rgba(226,90,90,.55) 32px, transparent 32px),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(90,140,210,.28) 27px, rgba(90,140,210,.28) 28px),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .40  0 0 0 0 .30  0 0 0 .10 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>");
+  font-family:"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive;
+  color:#2b2b2b;font-size:20px;line-height:1.35;
+  -webkit-tap-highlight-color:transparent;
+}
+.app{max-width:520px;margin:0 auto;padding:12px 12px 32px 42px}
+.hidden{display:none!important}
+svg{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none;touch-action:manipulation;overflow:hidden}
+.btn{font:inherit;font-size:23px;width:100%;padding:9px 14px;margin:7px 0;background:rgba(255,255,255,.55);color:#222;
+  border:2.5px solid #2f2f2f;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;cursor:pointer;box-shadow:2px 3px 0 rgba(0,0,0,.13)}
+.btn.go{background:repeating-linear-gradient(-28deg,rgba(76,176,66,.6) 0 3px,rgba(76,176,66,.3) 3px 6px)}
+.btn.blue{background:repeating-linear-gradient(-28deg,rgba(60,120,220,.45) 0 3px,rgba(60,120,220,.2) 3px 6px)}
+.btn.yellow{background:repeating-linear-gradient(-28deg,rgba(242,169,48,.55) 0 3px,rgba(242,169,48,.25) 3px 6px)}
+.btn.tilt{transform:rotate(-.8deg)}
+.btn.tilt2{transform:rotate(.7deg)}
+.btn:active{translate:1px 2px;box-shadow:none}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.link{border:none;background:none;box-shadow:none;text-decoration:underline;color:#555;font-size:19px;padding:6px}
+.row{display:flex;gap:12px}.row>*{flex:1}
+.field{margin:6px 0 10px}
+.field label{font-size:20px}
+input.line{font:inherit;font-size:26px;background:transparent;border:none;border-bottom:2px solid #444;width:100%;padding:0 4px;color:#1d3f9a;outline:none;border-radius:0}
+#codeIn{text-transform:uppercase;letter-spacing:12px;text-align:center;font-family:"Cabin Sketch",cursive;font-size:44px}
+#wordIn{text-transform:uppercase;letter-spacing:4px;font-family:"Cabin Sketch",cursive}
+#wordIn.secret{-webkit-text-security:disc}
+.sticky{background:#fff3a0;padding:12px 16px;box-shadow:2px 5px 10px rgba(0,0,0,.18);transform:rotate(-1.3deg);margin:16px 4px;position:relative}
+.sticky.pink{background:#ffd3de;transform:rotate(1deg)}
+.sticky.blue{background:#d6ecff;transform:rotate(.6deg)}
+.sticky::before{content:"";position:absolute;top:-10px;left:50%;width:70px;height:20px;margin-left:-35px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.06);transform:rotate(-3deg)}
+.h{font-family:"Cabin Sketch",cursive;font-size:34px;margin:6px 0 2px}
+.note{color:#555;font-size:18px;margin:6px 0 0}
+.code{font-family:"Cabin Sketch",cursive;font-size:62px;letter-spacing:14px;text-align:center;color:#d9372b;margin:0}
+.prompt{text-align:center;font-size:25px;margin:2px 0 4px;min-height:34px}
+.prompt.big{font-family:"Cabin Sketch",cursive;font-size:34px}
+.status{text-align:center;color:#444;min-height:26px;font-size:19px;margin:4px 0}
+.tools{text-align:right;margin:-6px 0 -6px}
+.tools .btn.link{width:auto;font-size:17px;padding:2px 6px;margin:0}
+/* contents page */
+.who{text-align:center;font-size:22px;margin:0 0 4px}
+.toc{list-style:none;margin:6px 0 0;padding:0}
+.toc li{margin:0}
+.ti{display:flex;align-items:center;gap:10px;width:100%;font:inherit;font-size:24px;color:#222;background:none;border:none;padding:4px 2px;cursor:pointer;text-align:left;height:56px}
+.ti:active{translate:1px 2px}
+.ti svg{width:52px;height:52px;flex:none}
+.ti .num{font-family:"Cabin Sketch",cursive;color:#d9372b;width:22px;flex:none}
+.ti .nm{white-space:nowrap}
+.ti .dots{flex:1;border-bottom:3px dotted rgba(60,60,60,.45);margin:0 4px 6px;min-width:12px;align-self:flex-end;height:1px}
+.ti .pg{font-size:18px;color:#666;flex:none}
+.ti:disabled{opacity:.38;cursor:default}
+.sub{font-size:16px;color:#777;display:block;line-height:1}
+.opts{margin:10px 0 0;font-size:19px}
+.opts .lab{margin-right:6px}
+.pill{font:inherit;font-size:19px;background:none;border:2px solid transparent;border-radius:50% 46% 52% 44%/50% 54% 46% 50%;padding:0 9px;cursor:pointer;color:#333}
+.pill.on{border-color:#d9372b;color:#d9372b}
+/* hangman keyboard */
+.keys{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:6px 0}
+.key{font-family:"Cabin Sketch",cursive;font-size:26px;background:rgba(255,255,255,.45);border:2px solid #444;border-radius:46% 54% 42% 58%/55% 45% 55% 45%;padding:3px 0;cursor:pointer;color:#222;position:relative}
+.key:active{translate:1px 1px}
+.key:disabled{cursor:default}
+.key.right{color:#3a9b31;border-color:#3a9b31;opacity:.6}
+.key.wrong{color:#b33;border-color:#b33;opacity:.45;text-decoration:line-through;text-decoration-thickness:3px}
+.keys.off .key:not(.right):not(.wrong){opacity:.5}
+/* cover for pass-and-play */
+.cover{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(251,248,239,.97)}
+.cover .sticky{max-width:340px;text-align:center;font-size:23px}
+/* version + new-version banner */
+.appver{text-align:center;color:#666;font-size:16px;margin:14px 0 0}
+.appver .btn.link{display:inline;width:auto;padding:0;margin:0;font-size:16px}
+.updbar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%) rotate(-1deg);z-index:50;display:flex;flex-direction:column;align-items:center;gap:0;width:min(90vw,380px);padding:10px 16px;
+  font:inherit;color:#222;background:#fff3a0;border:2.5px solid #2f2f2f;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;box-shadow:3px 6px 14px rgba(0,0,0,.25);cursor:pointer;animation:updin .35s ease-out}
+.updbar[hidden]{display:none}
+.updbar b{font-family:"Cabin Sketch",cursive;font-size:24px;font-weight:700;color:#d9372b}
+.updbar span{font-size:17px;color:#444}
+@keyframes updin{from{transform:translate(-50%,30px);opacity:0}to{transform:translate(-50%,0) rotate(-1deg);opacity:1}}
+#mini{width:58%;margin:2px auto 0}
+#mini .note{text-align:center;margin:0}
+.cell{cursor:pointer}
+/* landscape: board on the left, everything else on the right */
+@media (orientation:landscape) and (max-height:700px){
+  .app{max-width:1100px;padding:8px 14px 10px 44px}
+  #game:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,38%);grid-template-rows:auto 1fr;column-gap:18px;height:calc(100vh - 18px);height:calc(100dvh - 18px)}
+  .gmid{grid-column:1;grid-row:1 / span 2;align-self:center;display:flex;gap:10px;align-items:center;justify-content:center;max-height:100%}
+  #board{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);width:auto;max-width:100%;flex:1 1 auto}
+  #mini{width:34%;flex:none}
+  .gtop{grid-column:2;grid-row:1}
+  .gbot{grid-column:2;grid-row:2;overflow-y:auto;min-height:0}
+  .prompt{font-size:21px;min-height:28px}
+  .prompt.big{font-size:28px}
+  #game .btn{font-size:21px;padding:6px 12px;margin:5px 0}
+  .key{font-size:21px}
+  #home:not(.hidden),#menu:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start}
+  #title{grid-column:1;grid-row:1 / span 9;position:sticky;top:8px;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
+  #home > :not(#title){grid-column:2}
+  #menu > *{grid-column:auto;min-width:0}
+  .ti .nm{white-space:normal}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section id="home">
+    <svg id="title" viewBox="0 0 400 300" aria-label="Paper Games"></svg>
+    <div class="field">
+      <label for="nameIn">Your name:</label>
+      <input class="line" id="nameIn" maxlength="14" placeholder="e.g. Dad" autocomplete="off">
+    </div>
+    <button class="btn go tilt" id="btnCpu">Play the computer</button>
+    <button class="btn yellow tilt2" id="btnPass">Pass and play <span class="sub">two players, one phone</span></button>
+    <div class="row">
+      <button class="btn blue tilt2" id="btnHost" disabled>Host a game</button>
+      <button class="btn blue tilt" id="btnJoin" disabled>Join a game</button>
+    </div>
+    <p class="note" id="roomNote">Checking two-phone connection…</p>
+    <p class="appver"><span id="appVer"></span> · <button class="btn link" id="btnUpd" type="button">Check for update</button></p>
+  </section>
+
+  <section id="join" class="hidden">
+    <div class="h">Join a game</div>
+    <p class="note">Type the code from the host's phone.</p>
+    <div class="field" style="margin-top:14px"><input class="line" id="codeIn" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters"></div>
+    <p class="note" id="joinNote"></p>
+    <button class="btn go tilt" id="btnJoinGo">Join</button>
+    <button class="btn link" id="btnJoinBack">Back</button>
+  </section>
+
+  <section id="lobby" class="hidden">
+    <div class="h" id="lobbyTitle">Your game</div>
+    <div class="sticky pink" style="text-align:center">
+      <div class="note" style="margin:0">Game code</div>
+      <div class="code" id="lobbyCode">----</div>
+      <div class="note" id="lobbyNote"></div>
+    </div>
+    <button class="btn link" id="btnLobbyBack">Cancel</button>
+  </section>
+
+  <section id="menu" class="hidden">
+    <div>
+      <div class="h" style="text-align:center">Contents</div>
+      <p class="who" id="menuWho"></p>
+      <div class="field hidden" id="p2Field"><label for="p2In">Player 2:</label><input class="line" id="p2In" maxlength="14" placeholder="e.g. Mum" autocomplete="off"></div>
+      <ul class="toc" id="toc"></ul>
+    </div>
+    <div>
+      <div class="opts hidden" id="diffRow"><span class="lab">Computer:</span><button class="pill" data-d="0">easy</button><button class="pill" data-d="1">medium</button><button class="pill" data-d="2">hard</button></div>
+      <div class="opts" id="sizeRow"><span class="lab">Dots &amp; Boxes size:</span><button class="pill" data-s="3">3×3</button><button class="pill" data-s="4">4×4</button><button class="pill" data-s="5">5×5</button></div>
+      <p class="note" id="menuNote"></p>
+      <p class="status" id="menuStatus"></p>
+      <button class="btn link" id="btnMenuLeave">Leave</button>
+    </div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="gtop">
+      <svg id="score" viewBox="0 0 400 84"></svg>
+      <div class="tools"><button class="btn link" id="btnSound"></button></div>
+      <div class="prompt" id="prompt"></div>
+    </div>
+    <div class="gmid">
+      <svg id="board" viewBox="0 0 400 400"></svg>
+      <div id="mini" class="hidden"><svg id="board2" viewBox="0 0 400 400"></svg><p class="note">Your fleet</p></div>
+    </div>
+    <div class="gbot">
+      <div id="setPanel" class="hidden">
+        <div class="field"><label for="wordIn" id="wordLab">Word or phrase:</label><input class="line secret" id="wordIn" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"></div>
+        <label class="note" style="display:block"><input type="checkbox" id="peekIn"> show letters</label>
+        <div class="field"><label for="clueIn">Clue (optional):</label><input class="line" id="clueIn" maxlength="24" autocomplete="off" placeholder="e.g. animal"></div>
+        <p class="note" id="setNote"></p>
+        <div class="row"><button class="btn go tilt" id="btnSetWord">Use this word</button><button class="btn yellow tilt2" id="btnRandWord">Pick one for me</button></div>
+      </div>
+      <div id="keys" class="keys hidden"></div>
+      <div id="bsPanel" class="hidden row"><button class="btn yellow tilt" id="btnShuffle">Shuffle ships</button><button class="btn go tilt2" id="btnReady">Ready!</button></div>
+      <div class="status" id="status"></div>
+      <div id="endBtns" class="hidden"><button class="btn go tilt" id="btnAgain">Play again</button></div>
+      <div class="row"><button class="btn link" id="btnContents">Contents</button><button class="btn link" id="btnQuit">Leave</button></div>
+    </div>
+  </section>
+
+</div>
+<div class="cover hidden" id="cover"><div class="sticky"><div id="coverText"></div><button class="btn go" id="btnCover" style="margin-top:12px">Ready</button></div></div>
+<button class="updbar" id="updbar" type="button" hidden></button>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){ const e=document.createElementNS(NS,tag); for(const k in (attrs||{})) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function txt(parent,str,attrs){ const t=el("text",attrs,parent); t.textContent=str; return t; }
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- hand-drawn toolkit (same as Paper Penalties) ---------- */
+let _s=1; const R=()=>((_s=_s*16807%2147483647)-1)/2147483646;
+function seed(n){ _s=(Math.abs(Math.floor(n))*9301+49297)%2147483647||1; }
+const J=a=>(R()-.5)*2*a;
+const f1=n=>n.toFixed(1);
+function P(pts){ return "M"+pts.map(p=>f1(p[0])+" "+f1(p[1])).join(" L")+" Z"; }
+function C(cx,cy,r){ return `M${f1(cx-r)} ${f1(cy)} a${r} ${r} 0 1 0 ${f1(2*r)} 0 a${r} ${r} 0 1 0 ${f1(-2*r)} 0 Z`; }
+function rLine(x1,y1,x2,y2,j){ j=j==null?1:j; const len=Math.hypot(x2-x1,y2-y1), b=Math.min(2.5,len*.02)+j*.5;
+  return `M${f1(x1+J(j))} ${f1(y1+J(j))} Q${f1((x1+x2)/2+J(b))} ${f1((y1+y2)/2+J(b))} ${f1(x2+J(j))} ${f1(y2+J(j))} `; }
+function rPoly(pts,closed,j){ let d=""; const n=pts.length, segs=closed?n:n-1; for(let i=0;i<segs;i++){ const a=pts[i], b=pts[(i+1)%n]; d+=rLine(a[0],a[1],b[0],b[1],j); } return d; }
+function smooth(pts){ let d=`M${f1(pts[0][0])} ${f1(pts[0][1])}`; for(let i=1;i<pts.length-1;i++){ const mx=(pts[i][0]+pts[i+1][0])/2, my=(pts[i][1]+pts[i+1][1])/2; d+=` Q${f1(pts[i][0])} ${f1(pts[i][1])} ${f1(mx)} ${f1(my)}`; } const l=pts[pts.length-1]; return d+` L${f1(l[0])} ${f1(l[1])}`; }
+function rEllipse(cx,cy,rx,ry,j){ const N=14, st=R()*Math.PI*2, over=.3+R()*.35, pts=[]; for(let k=0;k<=N;k++){ const t=st+(Math.PI*2+over)*k/N, jr=1+J(j==null?.06:j); pts.push([cx+Math.cos(t)*rx*jr, cy+Math.sin(t)*ry*jr]); } return smooth(pts); }
+function pencil(parent,d,o){ o=o||{}; return el("path",{d,fill:"none",stroke:o.c||"#3a3a3a","stroke-width":o.w||1.4,"stroke-linecap":"round","stroke-linejoin":"round",opacity:o.o==null?.9:o.o},parent); }
+function defsOf(node){ const svg=node.ownerSVGElement||node; let d=svg.querySelector("defs"); if(!d){ d=el("defs",{}); svg.insertBefore(d,svg.firstChild); } return d; }
+let clipN=0;
+function hatch(parent,shapeD,box,color,o){ o=o||{};
+  const id="k"+(clipN++); const cp=el("clipPath",{id},defsOf(parent)); el("path",{d:shapeD},cp);
+  const g=el("g",{"clip-path":`url(#${id})`},parent);
+  const [x,y,w,h]=box, cx=x+w/2, cy=y+h/2, D=Math.hypot(w,h)/2+4, gap=o.gap||2.6, ang=o.ang==null?-32:o.ang;
+  if(o.solid) el("path",{d:shapeD,fill:color,opacity:o.solid},g);
+  const pts=[]; let up=true; for(let t=-D;t<=D+gap;t+=gap){ pts.push([cx+t+J(.7),cy+(up?-D:D)+J(2)]); up=!up; }
+  el("path",{d:"M"+pts.map(p=>f1(p[0])+" "+f1(p[1])).join(" L"),fill:"none",stroke:color,"stroke-width":o.w||gap*1.05,"stroke-linejoin":"round","stroke-linecap":"round",opacity:o.o==null?.85:o.o,transform:`rotate(${ang} ${f1(cx)} ${f1(cy)})`},g);
+  return g;
+}
+function grain(svg,w,h){
+  const d=defsOf(svg); const fid="g"+(clipN++);
+  const fl=el("filter",{id:fid,x:0,y:0,width:"100%",height:"100%"},d);
+  el("feTurbulence",{type:"fractalNoise",baseFrequency:".9",numOctaves:2,seed:7},fl);
+  el("feColorMatrix",{values:"0 0 0 0 1  0 0 0 0 .99  0 0 0 0 .96  0 0 0 -3.2 1.75"},fl);
+  el("rect",{x:-20,y:-20,width:w+40,height:h+40,filter:`url(#${fid})`,"pointer-events":"none",opacity:.55},svg);
+}
+// Draws a stroke on as if by pencil. Each stroke is its own single-line path.
+function drawOn(p,ms,delay){ try{ const L=p.getTotalLength()+2; p.style.strokeDasharray=L; p.style.strokeDashoffset=L; p.getBoundingClientRect();
+  p.style.transition=`stroke-dashoffset ${ms}ms ease-out ${delay||0}ms`; requestAnimationFrame(()=>requestAnimationFrame(()=>{ p.style.strokeDashoffset=0; })); }catch(e){} }
+function popIn(g,delay){ g.style.opacity=0; g.style.transition=`opacity 220ms ease-out ${delay||0}ms`; requestAnimationFrame(()=>requestAnimationFrame(()=>{ g.style.opacity=1; })); }
+function hit(parent,x,y,w,h,fn){ const r=el("rect",{x,y,width:w,height:h,fill:"#000","fill-opacity":0,"pointer-events":"all",class:"cell"},parent); r.addEventListener("click",fn); return r; }
+
+const COL=["#e0442f","#2f6fd6"], DARK=["#8a2416","#1d3f7a"];
+
+/* ---------- sound (Web Audio, no files) ---------- */
+const SFX=(()=>{
+  let ctx=null, master=null, on=true, nbuf=null;
+  try{ on=localStorage.getItem("pg-sound")!=="off"; }catch(e){}
+  function ensure(){ if(ctx) return ctx; const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+    try{ if(navigator.audioSession) navigator.audioSession.type="playback"; }catch(e){}
+    ctx=new AC(); master=ctx.createGain(); master.gain.value=.7; master.connect(ctx.destination); return ctx; }
+  const live=()=>on && ensure() && (ctx.state==="running" || (ctx.resume(),true));
+  function noise(){ if(!nbuf){ const len=ctx.sampleRate; nbuf=ctx.createBuffer(1,len,ctx.sampleRate); const d=nbuf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; } return nbuf; }
+  function tone(t,type,f0,f1,dur,peak){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); if(f1!==f0) o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+.05); }
+  function scratch(dur){ if(!live()) return; dur=dur||.25; const t=ctx.currentTime, s=ctx.createBufferSource(); s.buffer=noise(); s.loop=true;
+    const b=ctx.createBiquadFilter(); b.type="bandpass"; b.frequency.value=3200; b.Q.value=.8; const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t);
+    const n=Math.max(2,Math.round(dur/.07)); for(let i=0;i<n;i++){ const tt=t+i*dur/n; g.gain.linearRampToValueAtTime(.12+Math.random()*.08,tt+.015); g.gain.linearRampToValueAtTime(.03,tt+dur/n); }
+    g.gain.linearRampToValueAtTime(.0001,t+dur+.03); s.connect(b); b.connect(g); g.connect(master); s.start(t,Math.random()*.5); s.stop(t+dur+.06); }
+  function pop(){ if(!live()) return; const t=ctx.currentTime; tone(t,"sine",620,980,.12,.25); }
+  function good(){ if(!live()) return; const t=ctx.currentTime; tone(t,"triangle",660,660,.12,.22); tone(t+.1,"triangle",990,990,.18,.22); }
+  function bad(){ if(!live()) return; const t=ctx.currentTime; tone(t,"sawtooth",180,110,.32,.12); }
+  function splash(){ if(!live()) return; const t=ctx.currentTime, s=ctx.createBufferSource(); s.buffer=noise(); const b=ctx.createBiquadFilter(); b.type="lowpass"; b.frequency.setValueAtTime(2400,t); b.frequency.exponentialRampToValueAtTime(300,t+.5);
+    const g=ctx.createGain(); g.gain.setValueAtTime(.3,t); g.gain.exponentialRampToValueAtTime(.0001,t+.55); s.connect(b); b.connect(g); g.connect(master); s.start(t); s.stop(t+.6); }
+  function boom(){ if(!live()) return; const t=ctx.currentTime; tone(t,"sine",120,38,.5,.8); const s=ctx.createBufferSource(); s.buffer=noise(); const b=ctx.createBiquadFilter(); b.type="lowpass"; b.frequency.value=700;
+    const g=ctx.createGain(); g.gain.setValueAtTime(.5,t); g.gain.exponentialRampToValueAtTime(.0001,t+.6); s.connect(b); b.connect(g); g.connect(master); s.start(t); s.stop(t+.65); }
+  function drop(){ if(!live()) return; const t=ctx.currentTime; tone(t,"sine",300,140,.09,.35); tone(t+.11,"sine",220,120,.07,.18); }
+  function fanfare(){ if(!live()) return; const t=ctx.currentTime+.05; [523,659,784,1047].forEach((f,i)=>tone(t+i*.12,"triangle",f,f,i===3?.5:.16,.22)); }
+  function aww(){ if(!live()) return; const t=ctx.currentTime; tone(t,"triangle",392,370,.25,.18); tone(t+.25,"triangle",330,262,.5,.18); }
+  function unlock(){ if(!on) return; const c=ensure(); if(!c) return; try{ c.resume(); const b=c.createBuffer(1,1,22050), s=c.createBufferSource(); s.buffer=b; s.connect(c.destination); s.start(0); }catch(e){} }
+  function toggle(){ on=!on; try{ localStorage.setItem("pg-sound",on?"on":"off"); }catch(e){} if(on) unlock(); }
+  return {scratch,pop,good,bad,splash,boom,drop,fanfare,aww,unlock,toggle,isOn:()=>on};
+})();
+
+/* ---------- words for hangman ---------- */
+const WORDS={
+  "Animal":"ELEPHANT GIRAFFE PENGUIN KANGAROO CROCODILE HEDGEHOG SQUIRREL DOLPHIN OCTOPUS TORTOISE RABBIT BADGER HAMSTER GORILLA LEOPARD ZEBRA CAMEL PARROT OSTRICH JELLYFISH BUTTERFLY SPIDER DONKEY CHEETAH FLAMINGO WALRUS",
+  "Food":"SPAGHETTI SANDWICH PANCAKE PINEAPPLE BANANA STRAWBERRY BROCCOLI CHOCOLATE SAUSAGE POPCORN BISCUIT CRUMPET PIZZA BURGER YOGHURT CUSTARD OMELETTE NOODLES DOUGHNUT CUCUMBER AVOCADO TRIFLE TOMATO CARROT",
+  "Sport":"FOOTBALL CRICKET TENNIS SWIMMING HOCKEY RUGBY NETBALL ROUNDERS BADMINTON CYCLING SNOOKER DARTS GOALKEEPER PENALTY REFEREE TROPHY STADIUM MARATHON GYMNASTICS SKATEBOARD",
+  "At home":"KITCHEN BATHROOM CUSHION TELEVISION FRIDGE CUPBOARD WARDROBE PILLOW BLANKET STAIRCASE CURTAINS TOASTER KETTLE WASHING MACHINE BOOKSHELF DOORBELL LADDER GARDEN",
+  "School":"PENCIL RUBBER RULER HOMEWORK TEACHER PLAYGROUND LIBRARY SCISSORS NOTEBOOK BACKPACK ASSEMBLY SPELLING CALCULATOR SCIENCE HISTORY GEOGRAPHY LUNCHBOX WHITEBOARD",
+  "Place":"LONDON BIRMINGHAM MANCHESTER EDINBURGH CARDIFF BELFAST SEASIDE MOUNTAIN JUNGLE DESERT VOLCANO AIRPORT CASTLE LIGHTHOUSE MUSEUM ISLAND FOREST HOSPITAL",
+  "Things that go":"BICYCLE SCOOTER HELICOPTER AEROPLANE SUBMARINE TRACTOR AMBULANCE MOTORBIKE CARAVAN ROCKET SAILING BOAT DOUBLE DECKER BUS FIRE ENGINE STEAM TRAIN",
+};
+// some categories hold two-word phrases; split them into entries
+const WORDLIST=(()=>{ const out=[]; const pairs=["WASHING MACHINE","SAILING BOAT","DOUBLE DECKER BUS","FIRE ENGINE","STEAM TRAIN"];
+  for(const cat in WORDS){ let s=" "+WORDS[cat]+" "; for(const p of pairs){ if(s.includes(" "+p+" ")){ out.push([p,cat]); s=s.replace(" "+p+" "," "); } }
+    s.trim().split(/\s+/).forEach(w=>w&&out.push([w,cat])); } return out; })();
+const DICT=[...new Set(WORDLIST.flatMap(([w])=>w.split(" ")).concat("THE AND CAT DOG HOUSE MOTHER FATHER BROTHER SISTER FRIEND WATER APPLE ORANGE PURPLE YELLOW GREEN SUMMER WINTER BIRTHDAY HOLIDAY MONKEY TIGER HORSE SHEEP CHICKEN CHEESE BREAD BUTTER GUITAR PIANO DRAGON PIRATE ROBOT WIZARD PRINCESS SNOWMAN CHRISTMAS PRESENT".split(" ")))];
+const MAXW=10;
+function cleanWord(w){ w=String(w||"").toUpperCase().replace(/[^A-Z ]/g,"").replace(/\s+/g," ").trim(); return (w.replace(/ /g,"").length>=2 && w.length<=20) ? w : ""; }
+function hangSolved(g){ for(const ch of g.word) if(ch!==" " && !g.guessed.includes(ch)) return false; return true; }
+
+/* ---------- game rules (shared by every mode; the host phone runs these in a two-phone game) ---------- */
+const GAMES={
+  ttt:{name:"Noughts & Crosses",page:2},
+  hang:{name:"Hangman",page:5},
+  dots:{name:"Dots & Boxes",page:9},
+  c4:{name:"Four in a Row",page:12},
+  bs:{name:"Battleships",page:16,noPass:true},
+};
+const ORDER=["ttt","hang","dots","c4","bs"];
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const C4W=7, C4H=6, BSN=8, FLEET=[4,3,3,2,2];
+function newState(names){ const score={}; ORDER.forEach(k=>score[k]=[0,0,0]); return {seq:1,game:null,names,score,round:0,first:Math.random()<.5?0:1,dots:4,g:null}; }
+function starter(st){ return (st.first+st.round)%2; }
+function startRound(st){ const s=starter(st);
+  if(st.game==="ttt") st.g={b:Array(9).fill(-1),turn:s,res:null,last:-1};
+  else if(st.game==="hang") st.g={setter:s,word:"",cat:"",guessed:"",wrong:0,phase:"set",res:null};
+  else if(st.game==="dots"){ const n=st.dots; st.g={n,h:Array((n+1)*n).fill(-1),v:Array(n*(n+1)).fill(-1),box:Array(n*n).fill(-1),turn:s,res:null,last:null}; }
+  else if(st.game==="c4") st.g={b:Array(C4W*C4H).fill(-1),turn:s,res:null,last:-1};
+  else if(st.game==="bs") st.g={phase:"place",fleets:[null,null],shots:[Array(BSN*BSN).fill(0),Array(BSN*BSN).fill(0)],turn:s,res:null,last:null};
+}
+function finish(st,winner){ st.g.res=winner===-1?{draw:true}:{p:winner}; st.score[st.game][winner===-1?2:winner]++; }
+function tttWinner(b){ for(const L of LINES){ const [a,c,d]=L; if(b[a]!==-1&&b[a]===b[c]&&b[a]===b[d]) return {p:b[a],line:L}; } return b.includes(-1)?null:{draw:true}; }
+function c4Line(b,i){ const p=b[i]; if(p<0) return null; const x=i%C4W, y=Math.floor(i/C4W);
+  for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){ const cells=[i];
+    for(const s of [1,-1]){ let cx=x+dx*s, cy=y+dy*s; while(cx>=0&&cx<C4W&&cy>=0&&cy<C4H&&b[cy*C4W+cx]===p){ cells.push(cy*C4W+cx); cx+=dx*s; cy+=dy*s; } }
+    if(cells.length>=4) return cells; } return null; }
+function c4Drop(b,c){ for(let y=C4H-1;y>=0;y--) if(b[y*C4W+c]===-1) return y*C4W+c; return -1; }
+function dotsAdj(n,k,i){ const out=[]; if(k==="h"){ const r=Math.floor(i/n), c=i%n; if(r>0) out.push((r-1)*n+c); if(r<n) out.push(r*n+c); }
+  else { const r=Math.floor(i/(n+1)), c=i%(n+1); if(c>0) out.push(r*n+c-1); if(c<n) out.push(r*n+c); } return out; }
+function boxSides(g,b){ const n=g.n, r=Math.floor(b/n), c=b%n; return [g.h[r*n+c],g.h[(r+1)*n+c],g.v[r*(n+1)+c],g.v[r*(n+1)+c+1]].filter(x=>x!==-1).length; }
+// Places a line; returns how many boxes it finished (−1 if not allowed). Used by the rules and by the computer's look-ahead.
+function dotsPlace(g,p,k,i){ const arr=k==="h"?g.h:g.v; if(!arr||i<0||i>=arr.length||arr[i]!==-1) return -1; arr[i]=p; let made=0;
+  for(const b of dotsAdj(g.n,k,i)) if(g.box[b]===-1 && boxSides(g,b)===4){ g.box[b]=p; made++; } return made; }
+function fleetOk(ships){ if(!Array.isArray(ships)||ships.length!==FLEET.length) return false; const used=new Set();
+  const lens=ships.map(s=>Array.isArray(s)?s.length:0).sort((a,b)=>b-a); if(lens.join()!==FLEET.join()) return false;
+  for(const s of ships){ const xs=s.map(i=>i%BSN), ys=s.map(i=>Math.floor(i/BSN));
+    if(s.some(i=>!Number.isInteger(i)||i<0||i>=BSN*BSN||used.has(i))) return false; s.forEach(i=>used.add(i));
+    const horiz=ys.every(y=>y===ys[0]), vert=xs.every(x=>x===xs[0]); if(!horiz&&!vert) return false;
+    const line=(horiz?xs:ys).slice().sort((a,b)=>a-b); for(let k=1;k<line.length;k++) if(line[k]!==line[k-1]+1) return false; }
+  return true; }
+function shipSunk(ship,shots){ return ship.every(i=>shots[i]===2); }
+function randomFleet(){ for(;;){ const used=new Set(), ships=[]; let ok=true;
+  for(const L of FLEET){ let placed=false; for(let t=0;t<200&&!placed;t++){ const h=Math.random()<.5, x=Math.floor(Math.random()*(h?BSN-L+1:BSN)), y=Math.floor(Math.random()*(h?BSN:BSN-L+1));
+      const cells=[]; for(let k=0;k<L;k++) cells.push((y+(h?0:k))*BSN+x+(h?k:0)); if(cells.some(c=>used.has(c))) continue; cells.forEach(c=>used.add(c)); ships.push(cells); placed=true; }
+    if(!placed){ ok=false; break; } } if(ok) return ships; } }
+
+function apply(st,p,a){
+  if(!a||typeof a!=="object"||(p!==0&&p!==1)) return false; const g=st.g;
+  switch(a.t){
+  case "choose": if(!GAMES[a.game]) return false; st.game=a.game; if(a.game==="dots"&&[3,4,5].includes(a.size)) st.dots=a.size; st.round=0; startRound(st); return true;
+  case "menu": if(!st.game) return false; st.game=null; st.g=null; return true;
+  case "next": if(!g||!g.res) return false; st.round++; startRound(st); return true;
+  case "ttt": { if(st.game!=="ttt"||g.res||g.turn!==p) return false; const i=a.i|0; if(i<0||i>8||g.b[i]!==-1) return false;
+    g.b[i]=p; g.last=i; const w=tttWinner(g.b); if(w){ if(w.draw) finish(st,-1); else { finish(st,w.p); g.res.line=w.line; } } else g.turn=1-p; return true; }
+  case "set": { if(st.game!=="hang"||g.phase!=="set"||g.setter!==p) return false; const w=cleanWord(a.word); if(!w) return false;
+    g.word=w; g.cat=String(a.cat||"").replace(/[\u0000-\u001f]/g,"").slice(0,24); g.phase="guess"; return true; }
+  case "guess": { if(st.game!=="hang"||g.phase!=="guess"||g.setter===p) return false; const ch=String(a.ch||"").toUpperCase();
+    if(!/^[A-Z]$/.test(ch)||g.guessed.includes(ch)) return false; g.guessed+=ch; if(!g.word.includes(ch)) g.wrong++;
+    if(hangSolved(g)){ g.phase="done"; finish(st,1-g.setter); g.res.solved=true; } else if(g.wrong>=MAXW){ g.phase="done"; finish(st,g.setter); } return true; }
+  case "line": { if(st.game!=="dots"||g.res||g.turn!==p||(a.k!=="h"&&a.k!=="v")) return false; const made=dotsPlace(g,p,a.k,a.i|0); if(made<0) return false;
+    g.last={k:a.k,i:a.i|0}; g.again=made>0; if(!made) g.turn=1-p;
+    if(!g.box.includes(-1)){ const a0=g.box.filter(x=>x===0).length, a1=g.box.length-a0; finish(st,a0===a1?-1:(a0>a1?0:1)); } return true; }
+  case "drop": { if(st.game!=="c4"||g.res||g.turn!==p) return false; const c=a.c|0; if(c<0||c>=C4W) return false; const i=c4Drop(g.b,c); if(i<0) return false;
+    g.b[i]=p; g.last=i; const line=c4Line(g.b,i); if(line){ finish(st,p); g.res.line=line; } else if(!g.b.includes(-1)) finish(st,-1); else g.turn=1-p; return true; }
+  case "fleet": { if(st.game!=="bs"||g.phase!=="place"||g.fleets[p]||!fleetOk(a.ships)) return false; g.fleets[p]=a.ships.map(s=>s.slice());
+    if(g.fleets[0]&&g.fleets[1]) g.phase="play"; return true; }
+  case "shoot": { if(st.game!=="bs"||g.phase!=="play"||g.res||g.turn!==p) return false; const i=a.i|0; const shots=g.shots[p]; if(i<0||i>=BSN*BSN||shots[i]) return false;
+    const foe=g.fleets[1-p]; const ship=foe.find(s=>s.includes(i)); shots[i]=ship?2:1; g.last={p,i,hit:!!ship,sunk:!!(ship&&shipSunk(ship,shots))};
+    if(foe.every(s=>shipSunk(s,shots))){ g.phase="done"; finish(st,p); } else g.turn=1-p; return true; }
+  }
+  return false;
+}
+
+/* ---------- the computer ---------- */
+function negamax(b,p,depth){ const w=tttWinner(b); if(w) return w.draw?0:(w.p===p?10-depth:depth-10); let best=-99;
+  for(let i=0;i<9;i++) if(b[i]===-1){ b[i]=p; const s=-negamax(b,1-p,depth+1); b[i]=-1; if(s>best) best=s; } return best; }
+function pickRandom(a){ return a[Math.floor(Math.random()*a.length)]; }
+function cpuTTT(b,diff){ const empty=[]; b.forEach((v,i)=>v===-1&&empty.push(i));
+  const smart=[.25,.7,1][diff]; if(Math.random()>smart) return pickRandom(empty);
+  let best=-99, moves=[]; for(const i of empty){ b[i]=1; const s=-negamax(b,0,1); b[i]=-1; if(s>best){ best=s; moves=[i]; } else if(s===best) moves.push(i); } return pickRandom(moves); }
+function c4Score(b,p){ let s=0; const at=(x,y)=>b[y*C4W+x];
+  for(let y=0;y<C4H;y++) if(at(3,y)===p) s+=3;
+  for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]) for(let y=0;y<C4H;y++) for(let x=0;x<C4W;x++){ const ex=x+dx*3, ey=y+dy*3; if(ex<0||ex>=C4W||ey<0||ey>=C4H) continue;
+    let mine=0, theirs=0; for(let k=0;k<4;k++){ const v=at(x+dx*k,y+dy*k); if(v===p) mine++; else if(v===1-p) theirs++; }
+    if(theirs===0) s+=[0,1,5,50,0][mine]; if(mine===0) s-=[0,1,6,80,0][theirs]; } return s; }
+function c4Search(b,p,depth,alpha,beta){ const cols=[3,2,4,1,5,0,6].filter(c=>b[c]===-1); if(!cols.length) return {s:0};
+  let best={s:-1e9,c:cols[0]};
+  for(const c of cols){ const i=c4Drop(b,c); b[i]=p; let s; if(c4Line(b,i)) s=100000+depth; else if(depth<=1) s=c4Score(b,p); else s=-c4Search(b,1-p,depth-1,-beta,-alpha).s; b[i]=-1;
+    if(s>best.s) best={s,c}; if(s>alpha) alpha=s; if(alpha>=beta) break; } return best; }
+function cpuC4(b,diff){ const cols=[...Array(C4W).keys()].filter(c=>b[c]===-1);
+  if(diff===0){ for(const p of [1,0]) for(const c of cols){ const i=c4Drop(b,c); b[i]=p; const w=c4Line(b,i); b[i]=-1; if(w&&Math.random()<.7) return c; } return pickRandom(cols); }
+  return c4Search(b.slice(),1,diff===1?2:6,-1e9,1e9).c; }
+function cpuDots(g,diff){ const moves=[]; g.h.forEach((v,i)=>v===-1&&moves.push({k:"h",i})); g.v.forEach((v,i)=>v===-1&&moves.push({k:"v",i}));
+  const clone=()=>({n:g.n,h:g.h.slice(),v:g.v.slice(),box:g.box.slice()});
+  const takes=moves.filter(m=>dotsAdj(g.n,m.k,m.i).some(b=>g.box[b]===-1&&boxSides(g,b)===3));
+  if(takes.length && (diff>0 || Math.random()<.6)) return pickRandom(takes);
+  const safe=moves.filter(m=>!dotsAdj(g.n,m.k,m.i).some(b=>g.box[b]===-1&&boxSides(g,b)===2));
+  if(diff===0) return pickRandom(moves);
+  if(safe.length) return pickRandom(safe);
+  if(diff===1) return pickRandom(moves);
+  // no safe line left: give away the fewest boxes
+  let best=null, bestGive=1e9;
+  for(const m of moves){ const t=clone(); dotsPlace(t,1,m.k,m.i); let give=0, more=true;
+    while(more){ more=false; for(const k of ["h","v"]){ const arr=t[k]; for(let i=0;i<arr.length;i++){ if(arr[i]!==-1) continue;
+      if(dotsAdj(t.n,k,i).some(b=>t.box[b]===-1&&boxSides(t,b)===3)){ give+=dotsPlace(t,0,k,i); more=true; } } } }
+    if(give<bestGive){ bestGive=give; best=m; } }
+  return best; }
+function hangPattern(g){ return g.word.split("").map(ch=>ch===" "?" ":(g.guessed.includes(ch)?ch:"_")).join(""); }
+function cpuGuess(g,diff){ const freq="ETAOINSRHLDCUMGPBFYWKVXZJQ".split("").filter(c=>!g.guessed.includes(c));
+  if(Math.random()<[.4,.12,0][diff]) return pickRandom(freq.slice(0,12));
+  const wrong=g.guessed.split("").filter(c=>!g.word.includes(c));
+  const count={}; for(const part of hangPattern(g).split(" ")){ if(!part.includes("_")) continue;
+    const cands=DICT.filter(w=>{ if(w.length!==part.length) return false; for(let i=0;i<w.length;i++){ const pc=part[i], wc=w[i];
+        if(pc==="_"){ if(g.guessed.includes(wc)) return false; } else if(pc!==wc) return false; } return !wrong.some(c=>w.includes(c)); });
+    for(const w of cands){ const seen=new Set(); for(let i=0;i<w.length;i++) if(part[i]==="_") seen.add(w[i]); seen.forEach(c=>count[c]=(count[c]||0)+1); } }
+  const ranked=Object.keys(count).filter(c=>!g.guessed.includes(c)).sort((a,b)=>count[b]-count[a]); return ranked[0]||freq[0]; }
+function cpuShot(g,diff){ const shots=g.shots[1], foe=g.fleets[0]; const unknown=[]; shots.forEach((v,i)=>v===0&&unknown.push(i));
+  if(diff===0) return pickRandom(unknown);
+  // hits on ships not yet sunk
+  const sunkCells=new Set(); foe.forEach(s=>{ if(shipSunk(s,shots)) s.forEach(c=>sunkCells.add(c)); });
+  const open=[]; shots.forEach((v,i)=>v===2&&!sunkCells.has(i)&&open.push(i));
+  const nb=i=>{ const x=i%BSN, y=Math.floor(i/BSN), o=[]; if(x>0)o.push(i-1); if(x<BSN-1)o.push(i+1); if(y>0)o.push(i-BSN); if(y<BSN-1)o.push(i+BSN); return o; };
+  if(open.length){ let cands=[];
+    if(open.length>1 && diff===2){ const xs=open.map(i=>i%BSN), ys=open.map(i=>Math.floor(i/BSN));
+      if(ys.every(y=>y===ys[0])) open.forEach(i=>nb(i).forEach(n=>Math.floor(n/BSN)===ys[0]&&cands.push(n)));
+      else if(xs.every(x=>x===xs[0])) open.forEach(i=>nb(i).forEach(n=>n%BSN===xs[0]&&cands.push(n))); }
+    cands=cands.filter(i=>shots[i]===0); if(!cands.length) open.forEach(i=>nb(i).forEach(n=>shots[n]===0&&cands.push(n)));
+    if(cands.length) return pickRandom(cands); }
+  const parity=unknown.filter(i=>((i%BSN)+Math.floor(i/BSN))%2===0); return pickRandom(diff===2&&parity.length?parity:unknown); }
+
+/* ---------- app state ---------- */
+const S={mode:null,host:true,me:0,code:"",myName:"Player",st:null,diff:1,acts:[],actId:0,ack:0,sess:"",guestSess:"",oppHere:false,started:false,myFleet:null,cpuT:null,drawn:new Set(),drawnKey:"",resKey:"",prev:null,coverKey:"",busy:false};
+try{ S.diff=Math.max(0,Math.min(2,parseInt(localStorage.getItem("pg-diff"))||1)); }catch(e){}
+const nm=p=>(S.st&&S.st.names[p])||(p?"Player 2":"Player 1");
+const local=()=>S.mode!=="p2p";
+// which player this phone is right now (in pass and play, whoever's turn it is)
+function actorFor(a){ const st=S.st, g=st.g; if(S.mode==="cpu") return 0; if(S.mode==="p2p") return S.me;
+  if(!g) return 0;
+  if(a.t==="set") return g.setter; if(a.t==="guess") return 1-g.setter;
+  if(a.t==="fleet") return g.fleets[0]?1:0;
+  if(g.turn!=null) return g.turn; return 0; }
+function canAct(p){ return S.mode==="pass" || (S.mode==="cpu" ? p===0 : p===S.me); }
+function you(p){ return S.mode==="pass" ? nm(p) : (p===S.me ? "You" : nm(p)); }
+function winsText(p){ return S.mode==="pass" ? `${nm(p)} wins!` : (p===S.me?"You win!":`${nm(p)} wins!`); }
+function act(a){
+  SFX.unlock();
+  if(S.mode==="p2p" && !S.host){ S.actId++; S.acts.push(Object.assign({},a,{id:S.actId})); if(S.acts.length>30) S.acts.shift(); pushPresence(); return; }
+  const p=actorFor(a); if(apply(S.st,p,a)){ S.st.seq++; changed(); }
+}
+function changed(){ if(S.mode==="p2p") pushPresence(); render(); cpuMaybe(); }
+
+function cpuMaybe(){ if(S.mode!=="cpu"||S.cpuT) return; const st=S.st, g=st&&st.g; if(!g||g.res) return;
+  let move=null, delay=650+Math.random()*400;
+  const want=()=>{ const g=S.st.g; if(!g||g.res) return null;
+    if(S.st.game==="ttt"&&g.turn===1) return {t:"ttt",i:cpuTTT(g.b.slice(),S.diff)};
+    if(S.st.game==="c4"&&g.turn===1) return {t:"drop",c:cpuC4(g.b,S.diff)};
+    if(S.st.game==="dots"&&g.turn===1){ const m=cpuDots(g,S.diff); return {t:"line",k:m.k,i:m.i}; }
+    if(S.st.game==="hang"&&g.phase==="set"&&g.setter===1){ const [w,c]=pickRandom(WORDLIST); return {t:"set",word:w,cat:c}; }
+    if(S.st.game==="hang"&&g.phase==="guess"&&g.setter===0) return {t:"guess",ch:cpuGuess(g,S.diff)};
+    if(S.st.game==="bs"&&g.phase==="place"&&!g.fleets[1]) return {t:"fleet",ships:randomFleet()};
+    if(S.st.game==="bs"&&g.phase==="play"&&g.turn===1) return {t:"shoot",i:cpuShot(g,S.diff)};
+    return null; };
+  move=want(); if(!move) return;
+  if(move.t==="fleet") delay=300; if(move.t==="guess") delay=900;
+  const seqAt=st.seq;
+  S.cpuT=setTimeout(()=>{ S.cpuT=null; if(S.mode!=="cpu"||!S.st||S.st.seq!==seqAt) { cpuMaybe(); return; } const m=want(); if(m&&apply(S.st,1,m)){ S.st.seq++; changed(); } },delay);
+}
+
+/* ---------- two-phone room ----------
+   Same connection setup as Paper Penalties:
+   - "claude": Claude's shared-page room, used when the game is opened as a Claude artifact
+   - "peer":   PeerJS (WebRTC) for anywhere else, e.g. GitHub Pages. Needs internet to pair.
+   - "local":  two tabs of one browser (add ?net=local), for testing.
+   The host phone keeps the game and runs the rules; the joining phone sends its moves and draws what the host sends back. */
+let room=null, nroom=null, roomState="checking", conn=true, backend=null;
+async function initRoom(){
+  if(/[?&]net=local/.test(location.search) && "BroadcastChannel" in window){ backend="local"; roomState="ok"; updRoomNote(); return; }
+  for(let k=0;k<10 && !(window.claude && window.claude.use);k++) await wait(100);
+  if(window.claude && window.claude.use){
+    try{ room=await window.claude.use("room"); }catch(e){ room=null; }
+    if(room){ backend="claude"; roomState="ok"; updRoomNote(); return; }
+  }
+  backend="peer"; roomState=("RTCPeerConnection" in window)?"ok":"none"; updRoomNote();
+}
+const PEERJS_URL="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";
+function loadPeerJS(){ if(window.Peer) return Promise.resolve();
+  return new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src=PEERJS_URL; sc.onload=()=>res(); sc.onerror=()=>rej(new Error("peerjs-load")); document.head.appendChild(sc); }); }
+function peerJoin(code,isHost){
+  const id="paper-games-"+code.toLowerCase();
+  let peer, link=null, mine={}, theirs=null, done=false, retry=null;
+  const peersFns=[], connFns=[];
+  const list=()=>{ const l=[{peer:"me",sameTab:true,isMe:true,presence:mine}]; if(theirs && link && link.open) l.push({peer:"them",sameTab:false,isMe:false,presence:theirs}); return l; };
+  const emit=()=>{ const l=list(); peersFns.forEach(f=>f({peers:l})); };
+  const send=()=>{ if(link && link.open){ try{ link.send({t:"p",p:mine}); }catch(e){} } };
+  function attach(c){
+    link=c;
+    c.on("open",()=>{ clearInterval(retry); send(); emit(); });
+    c.on("data",d=>{ if(d && d.t==="p" && d.p && typeof d.p==="object"){ theirs=d.p; emit(); } });
+    c.on("close",()=>{ if(link===c){ theirs=null; link=null; emit(); if(!isHost) startRetry(); } });
+    c.on("error",()=>{});
+  }
+  function startRetry(){ clearInterval(retry); retry=setInterval(()=>{ if(link && link.open) return; if(peer && !peer.destroyed) attach(peer.connect(id,{reliable:true})); },2500); }
+  const api={
+    presence(patch){ Object.assign(mine,patch); send(); emit(); return Promise.resolve(); },
+    peers(){ return list(); },
+    onPeers(f){ peersFns.push(f); return ()=>{}; },
+    onConnection(f){ connFns.push(f); setTimeout(()=>f(true)); return ()=>{}; },
+    leave(){ clearInterval(retry); try{ peer.destroy(); }catch(e){} return Promise.resolve(); }
+  };
+  return loadPeerJS().then(()=>new Promise((res,rej)=>{
+    peer=isHost?new window.Peer(id):new window.Peer();
+    peer.on("open",()=>{
+      done=true;
+      if(isHost) peer.on("connection",c=>{ if(link && link.open){ c.close(); return; } attach(c); });
+      else { attach(peer.connect(id,{reliable:true})); startRetry(); }
+      res(api);
+    });
+    peer.on("error",e=>{ const t=e&&e.type;
+      if(!done){ try{ peer.destroy(); }catch(_){} rej(new Error(t==="unavailable-id"?"code-taken":"peer-error")); return; }
+      if(t==="peer-unavailable") return;
+    });
+    peer.on("disconnected",()=>{ connFns.forEach(f=>f(false)); setTimeout(()=>{ try{ if(!peer.destroyed) peer.reconnect(); }catch(_){} },1000); });
+    peer.on("open",()=>connFns.forEach(f=>f(true)));
+    setTimeout(()=>{ if(!done){ try{ peer.destroy(); }catch(_){} rej(new Error("timeout")); } },12000);
+  }));
+}
+function localJoin(code){
+  const bc=new BroadcastChannel("paper-games-"+code), me=Math.random().toString(36).slice(2); let mine={}; const others={}, fns=[];
+  const list=()=>[{peer:me,sameTab:true,isMe:true,presence:mine}].concat(Object.keys(others).map(k=>({peer:k,sameTab:false,isMe:false,presence:others[k]})));
+  const send=()=>bc.postMessage({t:"p",from:me,p:mine});
+  bc.onmessage=e=>{ const d=e.data||{}; if(d.from===me) return; if(d.t==="p"){ others[d.from]=d.p; fns.forEach(f=>f()); } else if(d.t==="hello") send(); else if(d.t==="bye"){ delete others[d.from]; fns.forEach(f=>f()); } };
+  bc.postMessage({t:"hello",from:me});
+  return Promise.resolve({presence(p){ Object.assign(mine,JSON.parse(JSON.stringify(p))); send(); return Promise.resolve(); }, peers:list, onPeers(f){ fns.push(f); return ()=>{}; },
+    onConnection(f){ setTimeout(()=>f(true)); return ()=>{}; }, leave(){ try{ bc.postMessage({t:"bye",from:me}); bc.close(); }catch(e){} return Promise.resolve(); }});
+}
+function updRoomNote(){
+  const ok=roomState==="ok";
+  $("#btnHost").disabled=!ok; $("#btnJoin").disabled=!ok;
+  $("#roomNote").textContent = roomState==="checking" ? "Checking two-phone connection…"
+    : ok ? "Two phones: both open this page. One hosts, the other joins with the code."
+    : "Two-phone play isn't supported in this browser.";
+}
+function genCode(){ const A="ABCDEFGHJKMNPQRSTUVWXYZ"; let c=""; for(let i=0;i<4;i++) c+=A[Math.floor(Math.random()*A.length)]; return c; }
+function clean(n){ return String(n==null?"":n).replace(/[\u0000-\u001f\u007f]/g,"").slice(0,14); }
+function pushPresence(){ if(!nroom) return;
+  const p = S.host ? {g:S.code,h:true,n:S.myName,st:S.st,ack:S.ack,as:S.guestSess} : {g:S.code,h:false,n:S.myName,sess:S.sess,acts:S.acts.slice()};
+  nroom.presence(p).catch(()=>{}); }
+async function enterRoom(){
+  try{ nroom = backend==="claude" ? await room.join("pg-"+S.code.toLowerCase()) : backend==="local" ? await localJoin(S.code) : await peerJoin(S.code,S.host); }
+  catch(e){ return e && e.message==="code-taken" ? "taken" : false; }
+  S.mode="p2p"; S.started=false; S.me=S.host?0:1; S.acts=[]; S.actId=0; S.ack=0; S.guestSess=""; S.sess=Math.random().toString(36).slice(2,10);
+  S.st = S.host ? newState([S.myName,"…"]) : null;
+  nroom.onPeers(()=>sync(),()=>{});
+  nroom.onConnection(c=>{ conn=c; render(); },()=>{});
+  pushPresence();
+  return true;
+}
+function findOpp(){ if(!nroom) return null; return nroom.peers().find(p=>!p.sameTab && p.presence && p.presence.g===S.code && p.presence.h===!S.host)||null; }
+function saneState(st){ return st && typeof st==="object" && Array.isArray(st.names) && st.score && typeof st.score==="object" && (st.game===null || (GAMES[st.game] && st.g && typeof st.g==="object")); }
+function sync(){
+  if(S.mode!=="p2p") return;
+  const opp=findOpp(); S.oppHere=!!opp;
+  if(S.host){
+    if(opp){ const op=opp.presence; let ch=false; const n=clean(op.n)||"Player 2";
+      if(S.st.names[1]!==n){ S.st.names[1]=n; ch=true; }
+      if(op.sess && op.sess!==S.guestSess){ S.guestSess=String(op.sess); S.ack=0; ch=true; }
+      const acts=(Array.isArray(op.acts)?op.acts:[]).filter(a=>a&&typeof a==="object").sort((a,b)=>(a.id|0)-(b.id|0));
+      for(const a of acts){ const id=a.id|0; if(id>S.ack){ S.ack=id; if(apply(S.st,1,a)) ch=true; else ch=true; } }
+      if(ch){ S.st.seq++; pushPresence(); }
+      if(!S.started){ S.started=true; }
+    }
+  } else if(opp){
+    const op=opp.presence;
+    if(saneState(op.st)){ S.st=op.st; S.started=true; }
+    if(op.as===S.sess){ const ack=op.ack|0; S.acts=S.acts.filter(a=>a.id>ack); }
+  }
+  render();
+}
+
+/* ---------- screens ---------- */
+let screen="home";
+function show(s){ if(screen===s) return; screen=s; for(const id of ["home","join","lobby","menu","game"]) $("#"+id).classList.toggle("hidden",id!==s); window.scrollTo(0,0); updShow(); }
+function getName(){ const n=clean($("#nameIn").value.trim())||"Player"; try{ localStorage.setItem("pg-name",n); }catch(e){} return n; }
+function leave(){ clearTimeout(S.cpuT); S.cpuT=null; if(nroom){ nroom.leave().catch(()=>{}); nroom=null; } S.mode=null; S.st=null; $("#cover").classList.add("hidden"); show("home"); }
+
+function render(){
+  if(!S.mode) return;
+  if(S.mode==="p2p" && (!S.started || !S.st)) return;
+  const want=S.st.game?"game":"menu";
+  if(screen!==want){ show(want); }
+  if(want==="menu") renderMenu(); else renderGame();
+}
+
+/* ---------- title page ---------- */
+function buildTitle(){
+  const t=$("#title"); seed(9);
+  // title lettering
+  txt(t,"Paper",{x:200,y:74,"text-anchor":"middle","font-size":78,"font-family":"Cabin Sketch,cursive","font-weight":700,fill:"#2f6fd6",stroke:"#1d3f7a","stroke-width":1.2,transform:"rotate(-5 200 60)"});
+  txt(t,"Games",{x:208,y:142,"text-anchor":"middle","font-size":72,"font-family":"Cabin Sketch,cursive","font-weight":700,fill:"#e0442f",stroke:"#7a1d14","stroke-width":1.2,transform:"rotate(2 208 128)"});
+  seed(21);
+  pencil(t,smooth([[96,152],[160,156],[230,150],[300,157],[322,153]]),{w:4,c:"#4cb042",o:.75});
+  pencil(t,smooth([[106,158],[176,160],[256,155],[316,160]]),{w:2.2,c:"#4cb042",o:.6});
+  // doodle 1: noughts and crosses
+  const g1=el("g",{transform:"translate(18,182) rotate(-4)"},t); seed(4);
+  for(const x of [33,66]) pencil(g1,rLine(x,4,x,96,1.2),{w:2});
+  for(const y of [33,66]) pencil(g1,rLine(4,y,96,y,1.2),{w:2});
+  const X=(g,cx,cy)=>{ pencil(g,rLine(cx-10,cy-10,cx+10,cy+10,.8),{w:4,c:COL[0]}); pencil(g,rLine(cx+10,cy-10,cx-10,cy+10,.8),{w:4,c:COL[0]}); };
+  const O=(g,cx,cy)=>pencil(g,rEllipse(cx,cy,11,11,.08),{w:4,c:COL[1]});
+  X(g1,16,16); O(g1,50,50); X(g1,84,16); O(g1,84,50); X(g1,50,16);
+  pencil(g1,rLine(4,16,96,17,1),{w:2.6,c:"#2b2b2b"});
+  // doodle 2: hangman
+  const g2=el("g",{transform:"translate(146,176)"},t); seed(8);
+  pencil(g2,rLine(4,104,70,104,1),{w:2.2}); pencil(g2,rLine(18,104,18,8,1),{w:2.2}); pencil(g2,rLine(14,10,66,10,1),{w:2.2}); pencil(g2,rLine(18,32,40,10,.6),{w:1.6});
+  pencil(g2,rLine(62,10,62,24,.4),{w:1.6}); pencil(g2,rEllipse(62,33,9,9,.06),{w:2});
+  pencil(g2,rLine(62,42,62,68,.6),{w:2}); pencil(g2,rLine(62,50,50,62,.5),{w:2});
+  ["_","_","_"].forEach((c,i)=>pencil(g2,rLine(82+i*16,104,94+i*16,104,.3),{w:2}));
+  txt(g2,"A",{x:88,y:100,"text-anchor":"middle","font-size":20,"font-family":"Cabin Sketch,cursive",fill:COL[1]});
+  // doodle 3: dots and boxes / four in a row / ships
+  const g3=el("g",{transform:"translate(278,186) rotate(3)"},t); seed(15);
+  for(let r=0;r<4;r++) for(let c=0;c<4;c++) el("circle",{cx:6+c*30,cy:6+r*30,r:3.2,fill:"#2b2b2b"},g3);
+  pencil(g3,rLine(6,6,36,6,.5),{w:3.5,c:COL[0]}); pencil(g3,rLine(6,6,6,36,.5),{w:3.5,c:COL[1]}); pencil(g3,rLine(36,6,36,36,.5),{w:3.5,c:COL[0]}); pencil(g3,rLine(6,36,36,36,.5),{w:3.5,c:COL[0]});
+  hatch(g3,P([[8,8],[34,8],[34,34],[8,34]]),[8,8,26,26],COL[0],{gap:2.6,solid:.25});
+  pencil(g3,rLine(66,36,96,36,.5),{w:3.5,c:COL[1]}); pencil(g3,rLine(66,66,66,96,.5),{w:3.5,c:COL[0]});
+  // little ship
+  const g4=el("g",{transform:"translate(250,268) scale(.9)"},t); seed(31);
+  pencil(g4,rPoly([[0,10],[60,10],[50,22],[8,22]],true,.6),{w:2}); pencil(g4,rLine(26,10,26,-6,.4),{w:2}); pencil(g4,rPoly([[26,-6],[40,2],[26,4]],true,.3),{w:1.6,c:COL[0]});
+  for(let k=0;k<3;k++) pencil(g4,smooth([[-10+k*30,28],[-2+k*30,24],[6+k*30,28],[14+k*30,24]]),{w:1.6,c:"#2f6fd6",o:.7});
+  // stars
+  seed(30);
+  for(const [x,y] of [[44,40],[356,96],[34,128],[372,24]]){ for(let i=0;i<3;i++){ const a=i*Math.PI/3; pencil(t,rLine(x-Math.cos(a)*7,y-Math.sin(a)*7,x+Math.cos(a)*7,y+Math.sin(a)*7,.4),{w:1.6,c:"#f2a930"}); } }
+  grain(t,400,300);
+}
+
+/* ---------- contents page ---------- */
+function tocIcon(svg,k){ seed(k.length*13+7);
+  if(k==="ttt"){ for(const x of [18,34]) pencil(svg,rLine(x,4,x,48,.6),{w:1.6}); for(const y of [18,34]) pencil(svg,rLine(4,y,48,y,.6),{w:1.6});
+    pencil(svg,rLine(6,6,15,15,.4),{w:2.6,c:COL[0]}); pencil(svg,rLine(15,6,6,15,.4),{w:2.6,c:COL[0]}); pencil(svg,rEllipse(26,26,5,5,.06),{w:2.6,c:COL[1]}); }
+  if(k==="hang"){ pencil(svg,rLine(6,48,34,48,.6),{w:1.8}); pencil(svg,rLine(12,48,12,6,.6),{w:1.8}); pencil(svg,rLine(10,7,38,7,.6),{w:1.8}); pencil(svg,rLine(36,7,36,14,.3),{w:1.4}); pencil(svg,rEllipse(36,19,5,5,.05),{w:1.8,c:COL[1]}); pencil(svg,rLine(36,24,36,36,.3),{w:1.8,c:COL[1]}); }
+  if(k==="dots"){ for(let r=0;r<3;r++) for(let c=0;c<3;c++) el("circle",{cx:8+c*18,cy:8+r*18,r:2.4,fill:"#333"},svg); pencil(svg,rLine(8,8,26,8,.3),{w:2.6,c:COL[0]}); pencil(svg,rLine(8,8,8,26,.3),{w:2.6,c:COL[0]}); pencil(svg,rLine(26,8,26,26,.3),{w:2.6,c:COL[1]}); pencil(svg,rLine(26,26,44,26,.3),{w:2.6,c:COL[1]}); }
+  if(k==="c4"){ for(let r=0;r<3;r++) for(let c=0;c<3;c++){ const filled=r===2||(r===1&&c!==1); pencil(svg,rEllipse(10+c*16,14+r*14,6,6,.06),{w:1.3}); if(filled) hatch(svg,C(10+c*16,14+r*14,5.5),[4+c*16,8+r*14,12,12],(r+c)%2?COL[1]:COL[0],{gap:2,solid:.4}); } }
+  if(k==="bs"){ pencil(svg,rPoly([[4,30],[48,30],[42,40],[10,40]],true,.4),{w:1.8}); pencil(svg,rLine(22,30,22,14,.3),{w:1.6}); pencil(svg,rPoly([[22,14],[34,20],[22,22]],true,.2),{w:1.4,c:COL[0]});
+    pencil(svg,rLine(34,4,44,14,.3),{w:2.4,c:COL[0]}); pencil(svg,rLine(44,4,34,14,.3),{w:2.4,c:COL[0]}); }
+}
+function buildToc(){ const ul=$("#toc"); ul.innerHTML="";
+  ORDER.forEach((k,idx)=>{ const li=document.createElement("li"), b=document.createElement("button"); b.className="ti"; b.dataset.k=k;
+    const ic=el("svg",{viewBox:"0 0 52 52"}); tocIcon(ic,k); b.appendChild(ic);
+    const n=document.createElement("span"); n.className="num"; n.textContent=(idx+1)+"."; b.appendChild(n);
+    const t=document.createElement("span"); t.className="nm"; t.textContent=GAMES[k].name; b.appendChild(t);
+    const d=document.createElement("span"); d.className="dots"; b.appendChild(d);
+    const pg=document.createElement("span"); pg.className="pg"; pg.textContent="p."+GAMES[k].page; b.appendChild(pg);
+    b.onclick=()=>{ SFX.unlock(); if(S.mode==="pass") S.st.names[1]=clean($("#p2In").value.trim())||"Player 2"; act({t:"choose",game:k,size:S.st.dots}); };
+    li.appendChild(b); ul.appendChild(li); }); }
+function renderMenu(){
+  const st=S.st;
+  $("#menuWho").textContent = S.mode==="cpu" ? `${nm(0)} v the computer` : S.mode==="pass" ? "Two players, one phone" : `${nm(0)} v ${nm(1)}`;
+  $("#p2Field").classList.toggle("hidden",S.mode!=="pass");
+  $("#diffRow").classList.toggle("hidden",S.mode!=="cpu");
+  document.querySelectorAll("#diffRow .pill").forEach(b=>b.classList.toggle("on",+b.dataset.d===S.diff));
+  document.querySelectorAll("#sizeRow .pill").forEach(b=>{ b.classList.toggle("on",+b.dataset.s===st.dots); b.disabled=S.mode==="p2p"&&!S.host; });
+  document.querySelectorAll("#toc .ti").forEach(b=>{ const g=GAMES[b.dataset.k]; b.disabled=!!(g.noPass&&S.mode==="pass");
+    let sub=b.querySelector(".sub"); if(g.noPass&&S.mode==="pass"){ if(!sub){ sub=document.createElement("span"); sub.className="sub"; b.querySelector(".nm").appendChild(sub); } sub.textContent="needs two phones or the computer"; } else if(sub) sub.remove(); });
+  $("#menuNote").textContent = S.mode==="p2p" ? "Either of you can pick a game. Scores are kept until you leave." : "Pick a game. Scores are kept until you leave.";
+  $("#menuStatus").textContent = S.mode==="p2p" && !S.oppHere ? `Waiting for ${nm(1-S.me)} to reconnect…` : "";
+}
+
+/* ---------- scoreboard ---------- */
+function tally(g,x,y,n,color){ // five-bar gates
+  seed(n*31+x); let cx=x; const groups=Math.floor(n/5), rest=n%5;
+  for(let k=0;k<groups;k++){ for(let i=0;i<4;i++) pencil(g,rLine(cx+i*7,y,cx+i*7+J(1),y+22,.6),{w:2.2,c:color}); pencil(g,rLine(cx-3,y+18,cx+25,y+4,.6),{w:2.2,c:color}); cx+=38; }
+  for(let i=0;i<rest;i++) pencil(g,rLine(cx+i*7,y,cx+i*7+J(1),y+22,.6),{w:2.2,c:color});
+  if(n>15){ g.innerHTML=""; txt(g,String(n),{x,y:y+21,"font-size":28,"font-family":"Cabin Sketch,cursive",fill:color}); } }
+function renderScore(){
+  const svg=$("#score"); svg.innerHTML=""; const st=S.st, g=st.g, sc=st.score[st.game];
+  let turn=-1; if(g&&!g.res){ if(st.game==="hang") turn=g.phase==="set"?g.setter:1-g.setter; else if(st.game==="bs"&&g.phase==="place") turn=-1; else turn=g.turn; }
+  for(const p of [0,1]){ const x=p?396:14, anchor=p?"end":"start";
+    const t=txt(svg,nm(p),{x,y:28,"text-anchor":anchor,"font-size":26,"font-family":"Patrick Hand,cursive",fill:DARK[p]});
+    let tw=nameW(nm(p)); try{ tw=t.getComputedTextLength()||tw; }catch(e){}
+    let mark=""; if(st.game==="ttt") mark=p?"O":"X"; if(mark){ txt(svg,mark,{x:p?396-tw-8:14+tw+8,y:28,"text-anchor":anchor,"font-size":24,"font-family":"Cabin Sketch,cursive",fill:COL[p]}); }
+    if(turn===p){ seed(st.seq); const w=Math.min(170,tw); const x0=p?396-w:14; pencil(svg,smooth([[x0,36],[x0+w*.3,39],[x0+w*.6,35],[x0+w,38]]),{w:3,c:COL[p],o:.8}); }
+    const tg=el("g",{},svg); tally(tg,p?396-tallyW(sc[p]):14,46,sc[p],COL[p]); }
+  txt(svg,st.game==="hang"||st.game==="bs"?`Round ${st.round+1}`:`Game ${st.round+1}`,{x:200,y:26,"text-anchor":"middle","font-size":18,fill:"#777"});
+  if(sc[2]) txt(svg,`draws ${sc[2]}`,{x:200,y:64,"text-anchor":"middle","font-size":17,fill:"#777"});
+}
+function nameW(s){ return s.length*11+6; }
+function tallyW(n){ return n>15?30:Math.floor(n/5)*38+(n%5)*7; }
+
+/* ---------- game screen ---------- */
+// Marks drawn once per round; new marks are pencilled in with a short animation.
+function fresh(key){ const rk=S.st.game+":"+S.st.round; if(S.drawnKey!==rk){ S.drawnKey=rk; S.drawn=new Set(); } if(S.drawn.has(key)) return false; S.drawn.add(key); return true; }
+let newMarks=0;
+function mark(path,key,ms,delay){ if(fresh(key)){ drawOn(path,ms||260,delay); newMarks++; return true; } return false; }
+function renderGame(){
+  const st=S.st, g=st.g; newMarks=0;
+  renderScore();
+  const board=$("#board"); board.innerHTML=""; board.setAttribute("viewBox","0 0 400 400");
+  for(const id of ["#setPanel","#keys","#bsPanel","#mini"]) $(id).classList.add("hidden");
+  $("#prompt").classList.remove("big");
+  const r={prompt:"",status:""};
+  if(st.game==="ttt") drawTTT(board,g,r);
+  else if(st.game==="hang") drawHang(board,g,r);
+  else if(st.game==="dots") drawDots(board,g,r);
+  else if(st.game==="c4") drawC4(board,g,r);
+  else if(st.game==="bs") drawBS(board,g,r);
+  if(g.res){ $("#prompt").classList.add("big"); r.prompt = g.res.draw ? "It's a draw!" : winsText(g.res.p); }
+  $("#prompt").textContent=r.prompt;
+  let status=r.status;
+  if(S.mode==="p2p" && !S.oppHere) status=`Waiting for ${nm(1-S.me)} to reconnect…`;
+  else if(S.mode==="p2p" && !S.host && S.acts.length) status="…";
+  $("#status").textContent=status;
+  $("#endBtns").classList.toggle("hidden",!g.res);
+  $("#btnSound").textContent=SFX.isOn()?"🔊 sound on":"🔇 sound off";
+  // sounds and result
+  if(newMarks) SFX.scratch(.22);
+  const rk=st.game+":"+st.round;
+  if(g.res && S.resKey!==rk){ S.resKey=rk; setTimeout(()=>{ if(g.res.draw) SFX.pop(); else if(S.mode==="pass"||g.res.p===S.me) SFX.fanfare(); else SFX.aww(); },350); }
+  coverCheck();
+}
+function turnPrompt(r,p,yours,theirs){ if(canAct(p)) r.prompt = S.mode==="pass" ? `${nm(p)}: ${yours}` : `Your turn: ${yours}`; else r.prompt=theirs||`${nm(p)} is thinking…`; }
+
+/* Noughts and crosses */
+const T0=30, TC=340/3;
+function drawTTT(svg,g,r){ seed(77+S.st.round*5);
+  for(let k=1;k<3;k++){ pencil(svg,rLine(T0+TC*k,T0-6,T0+TC*k,T0+340+6,1.5),{w:3}); pencil(svg,rLine(T0-6,T0+TC*k,T0+340+6,T0+TC*k,1.5),{w:3}); }
+  g.b.forEach((v,i)=>{ const cx=T0+TC*(i%3)+TC/2, cy=T0+TC*Math.floor(i/3)+TC/2; seed(i*17+S.st.round*101);
+    if(v===0){ const a=pencil(svg,rLine(cx-30,cy-30,cx+30,cy+30,1.5),{w:9,c:COL[0],o:.85}), b=pencil(svg,rLine(cx+30,cy-30,cx-30,cy+30,1.5),{w:9,c:COL[0],o:.85}); if(mark(a,"x"+i,180)){ drawOn(b,180,190); } }
+    else if(v===1){ const o=pencil(svg,rEllipse(cx,cy,33,33,.06),{w:9,c:COL[1],o:.85}); mark(o,"o"+i,340); }
+    else if(!g.res && canAct(g.turn)) hit(svg,T0+TC*(i%3),T0+TC*Math.floor(i/3),TC,TC,()=>act({t:"ttt",i})); });
+  if(g.res&&g.res.line){ const L=g.res.line, c=i=>[T0+TC*(i%3)+TC/2,T0+TC*Math.floor(i/3)+TC/2]; const [a,b]=[c(L[0]),c(L[2])], dx=(b[0]-a[0])*.18, dy=(b[1]-a[1])*.18; seed(5);
+    const s=pencil(svg,rLine(a[0]-dx,a[1]-dy,b[0]+dx,b[1]+dy,1.5),{w:6,c:"#2b2b2b",o:.85}); mark(s,"win",420,300); }
+  if(!g.res) turnPrompt(r,g.turn,`you're ${g.turn?"O":"X"}`);
+}
+
+/* Hangman */
+const PARTS=[[110,215,260,215],[140,215,140,30],[134,32,266,32],[250,32,250,62],"head",[250,98,250,155],[250,112,222,142],[250,112,278,142],[250,155,228,196],[250,155,272,196]];
+function drawHang(svg,g,r){
+  svg.setAttribute("viewBox","0 0 400 330");
+  const guesser=1-g.setter;
+  seed(13+S.st.round);
+  // faint guide of the gallows still to come
+  for(let k=0;k<MAXW;k++){ const p=PARTS[k]; seed(k*7+3+S.st.round*11); let path;
+    if(p==="head") path=pencil(svg,rEllipse(250,80,18,18,.05),{w:3.2}); else path=pencil(svg,rLine(p[0],p[1],p[2],p[3],1),{w:k<3?3.6:3.2});
+    if(k<g.wrong) mark(path,"part"+k,320); else path.setAttribute("opacity",k<4?.07:0); }
+  if(g.res && !g.res.solved && g.wrong>=MAXW){ seed(99); for(const ex of [243,257]){ const a=pencil(svg,rLine(ex-3,76,ex+3,82,.2),{w:2}); const b=pencil(svg,rLine(ex+3,76,ex-3,82,.2),{w:2}); if(mark(a,"eye"+ex,120,200)) drawOn(b,120,320); } }
+  if(g.res && g.res.solved){ seed(5); const t=txt(svg,"Saved!",{x:330,y:120,"text-anchor":"middle","font-size":34,"font-family":"Cabin Sketch,cursive",fill:"#3a9b31",transform:"rotate(-8 330 120)"}); if(fresh("saved")) popIn(t,150); }
+  // word
+  const w=g.word||"", n=w.length||8, slot=Math.min(34,370/n), x0=200-slot*n/2, fs=Math.min(30,slot*.95);
+  const iSet=canAct(g.setter) && S.mode!=="pass" || (S.mode==="pass" && g.phase!=="guess");
+  if(g.cat) txt(svg,"Clue: "+g.cat,{x:200,y:250,"text-anchor":"middle","font-size":19,fill:"#666"});
+  if(g.phase!=="set") for(let i=0;i<n;i++){ const ch=w[i]; if(ch===" ") continue; const cx=x0+slot*i+slot/2; seed(i*5+1);
+    pencil(svg,rLine(cx-slot*.38,310,cx+slot*.38,310,.4),{w:2.2});
+    const known=g.guessed.includes(ch);
+    if(known) { const t=txt(svg,ch,{x:cx,y:303,"text-anchor":"middle","font-size":fs,"font-family":"Cabin Sketch,cursive",fill:COL[guesser]}); if(fresh("l"+i)) popIn(t); }
+    else if(g.phase==="done") txt(svg,ch,{x:cx,y:303,"text-anchor":"middle","font-size":fs,"font-family":"Cabin Sketch,cursive",fill:"#b33",opacity:.75});
+    else if(iSet && canAct(g.setter) && S.mode!=="pass") txt(svg,ch,{x:cx,y:303,"text-anchor":"middle","font-size":fs,"font-family":"Cabin Sketch,cursive",fill:"#999",opacity:.5}); }
+  // panels
+  if(g.phase==="set"){
+    if(canAct(g.setter)){ $("#setPanel").classList.remove("hidden"); $("#wordLab").textContent=`Word or phrase for ${S.mode==="cpu"?"the computer":nm(guesser)} to guess:`;
+      r.prompt = S.mode==="pass" ? `${nm(g.setter)}: choose a word` : "Choose a word"; }
+    else r.prompt = S.mode==="cpu" ? "The computer is choosing a word…" : `${nm(g.setter)} is choosing a word…`;
+  } else {
+    const keys=$("#keys"); keys.classList.remove("hidden"); const mine=canAct(guesser) && g.phase==="guess";
+    keys.classList.toggle("off",!mine);
+    if(keys.children.length!==26){ keys.innerHTML=""; for(const ch of "ABCDEFGHIJKLMNOPQRSTUVWXYZ"){ const b=document.createElement("button"); b.className="key"; b.textContent=ch; b.onclick=()=>act({t:"guess",ch}); keys.appendChild(b); } }
+    [...keys.children].forEach(b=>{ const ch=b.textContent, used=g.guessed.includes(ch); b.classList.toggle("right",used&&w.includes(ch)); b.classList.toggle("wrong",used&&!w.includes(ch)); b.disabled=used||!mine; });
+    if(g.phase==="guess"){ if(mine) r.prompt = S.mode==="pass" ? `${nm(guesser)}: guess a letter` : "Guess a letter"; else r.prompt = S.mode==="cpu" ? "The computer is guessing…" : `${nm(guesser)} is guessing…`;
+      r.status=`${MAXW-g.wrong} wrong guess${MAXW-g.wrong===1?"":"es"} left`; }
+    else r.status = g.res&&g.res.solved ? `${you(guesser)} got it in ${g.guessed.length} guesses.` : `The word was ${w}.`;
+  }
+  // sound for guesses
+  const pv=S.prev; if(pv && pv.k===S.st.game+S.st.round && g.guessed.length>pv.n){ if(g.wrong>pv.w) SFX.bad(); else SFX.good(); }
+  S.prev={k:S.st.game+S.st.round,n:g.guessed.length,w:g.wrong};
+}
+
+/* Dots and boxes */
+function drawDots(svg,g,r){ const n=g.n, D0=40, sp=320/n, X=c=>D0+c*sp, Y=X;
+  const mineTurn=!g.res && canAct(g.turn);
+  g.box.forEach((o,b)=>{ if(o<0) return; const rr=Math.floor(b/n), c=b%n, x=X(c)+5, y=Y(rr)+5, s=sp-10; seed(b*3+1);
+    const gg=el("g",{},svg); hatch(gg,P([[x,y],[x+s,y],[x+s,y+s],[x,y+s]]),[x,y,s,s],COL[o],{gap:3,solid:.18,o:.5});
+    txt(gg,(nm(o)[0]||"?").toUpperCase(),{x:x+s/2,y:y+s/2+sp*.14,"text-anchor":"middle","font-size":sp*.42,"font-family":"Cabin Sketch,cursive",fill:DARK[o]}); if(fresh("b"+b)) popIn(gg,200); });
+  const line=(k,i,x1,y1,x2,y2)=>{ const arr=k==="h"?g.h:g.v, o=arr[i];
+    if(o>=0){ seed((k==="h"?1:2)*1000+i); const p=pencil(svg,rLine(x1,y1,x2,y2,.8),{w:5,c:COL[o],o:.9}); mark(p,k+i,200);
+      if(g.last&&g.last.k===k&&g.last.i===i&&!g.res){ p.setAttribute("stroke-width",7); } }
+    else if(mineTurn){ const horiz=y1===y2; const w=horiz?sp*.72:sp*.46, h=horiz?sp*.46:sp*.72; hit(svg,(x1+x2)/2-w/2,(y1+y2)/2-h/2,w,h,()=>act({t:"line",k,i})); } };
+  for(let rr=0;rr<=n;rr++) for(let c=0;c<n;c++) line("h",rr*n+c,X(c),Y(rr),X(c+1),Y(rr));
+  for(let rr=0;rr<n;rr++) for(let c=0;c<=n;c++) line("v",rr*(n+1)+c,X(c),Y(rr),X(c),Y(rr+1));
+  seed(3); for(let rr=0;rr<=n;rr++) for(let c=0;c<=n;c++) el("path",{d:C(X(c)+J(.6),Y(rr)+J(.6),4.2),fill:"#2b2b2b","pointer-events":"none"},svg);
+  const a0=g.box.filter(x=>x===0).length, a1=g.box.filter(x=>x===1).length;
+  r.status=`Boxes: ${nm(0)} ${a0} · ${nm(1)} ${a1}`;
+  if(!g.res) turnPrompt(r,g.turn, g.again?"box made, another go!":"draw a line", g.again?`${nm(g.turn)} made a box and goes again…`:null);
+  if(g.again && fresh("box-sfx"+g.box.filter(x=>x>=0).length)) setTimeout(()=>SFX.pop(),220);
+}
+
+/* Four in a row */
+const F0x=25, F0y=40, FC=50;
+function drawC4(svg,g,r){ svg.setAttribute("viewBox","0 0 400 360");
+  seed(41); pencil(svg,rPoly([[F0x-8,F0y-6],[F0x+FC*C4W+8,F0y-6],[F0x+FC*C4W+8,F0y+FC*C4H+8],[F0x-8,F0y+FC*C4H+8]],true,1.2),{w:3});
+  pencil(svg,rLine(F0x-20,F0y+FC*C4H+8,F0x-8,F0y+FC*C4H+8,.4),{w:3}); pencil(svg,rLine(F0x+FC*C4W+8,F0y+FC*C4H+8,F0x+FC*C4W+20,F0y+FC*C4H+8,.4),{w:3});
+  const win=new Set(g.res&&g.res.line||[]);
+  for(let y=0;y<C4H;y++) for(let x=0;x<C4W;x++){ const i=y*C4W+x, cx=F0x+FC*x+FC/2, cy=F0y+FC*y+FC/2, v=g.b[i]; seed(i*7+5);
+    pencil(svg,rEllipse(cx,cy,20,20,.05),{w:1.3,o:.55});
+    if(v>=0){ const gg=el("g",{},svg); hatch(gg,C(cx,cy,18.5),[cx-19,cy-19,38,38],COL[v],{gap:3,solid:.38}); pencil(gg,rEllipse(cx,cy,18.5,18.5,.04),{w:2,c:DARK[v]});
+      if(win.has(i)) pencil(gg,rEllipse(cx,cy,24,24,.05),{w:3,c:"#2b2b2b"});
+      if(fresh("c"+i)){ const from=F0y-30-cy; gg.setAttribute("transform",`translate(0,${from})`); const steps=Math.max(3,Math.round((cy-F0y)/45)); let k=0;
+        const tick=()=>{ k++; const p=k/steps; gg.setAttribute("transform",`translate(0,${f1(from*(1-p*p))})`); if(k<steps) setTimeout(tick,55); else SFX.drop(); }; setTimeout(tick,55); } } }
+  if(!g.res && canAct(g.turn)){ for(let x=0;x<C4W;x++){ if(g.b[x]!==-1) continue; hit(svg,F0x+FC*x,0,FC,F0y+FC*C4H+10,()=>act({t:"drop",c:x}));
+      seed(x+50); pencil(svg,rLine(F0x+FC*x+FC/2,6,F0x+FC*x+FC/2,26,.5),{w:2,c:COL[g.turn],o:.5}); pencil(svg,rPoly([[F0x+FC*x+FC/2-6,20],[F0x+FC*x+FC/2,28],[F0x+FC*x+FC/2+6,20]],false,.3),{w:2,c:COL[g.turn],o:.5}); } }
+  if(!g.res) turnPrompt(r,g.turn,`drop a ${g.turn?"blue":"red"} counter`);
+}
+
+/* Battleships */
+const B0=40, BC=40, COLS="ABCDEFGH";
+function seaGrid(svg,sd){ seed(sd); for(let k=0;k<=BSN;k++){ pencil(svg,rLine(B0+BC*k,B0,B0+BC*k,B0+BC*BSN,.6),{w:k%BSN?1:2.4,o:k%BSN?.45:.85}); pencil(svg,rLine(B0,B0+BC*k,B0+BC*BSN,B0+BC*k,.6),{w:k%BSN?1:2.4,o:k%BSN?.45:.85}); }
+  for(let k=0;k<BSN;k++){ txt(svg,COLS[k],{x:B0+BC*k+BC/2,y:B0-10,"text-anchor":"middle","font-size":20,fill:"#666"}); txt(svg,String(k+1),{x:B0-14,y:B0+BC*k+BC/2+7,"text-anchor":"middle","font-size":20,fill:"#666"}); } }
+function shipsOn(svg,ships,color){ ships.forEach((s,si)=>{ const xs=s.map(i=>i%BSN), ys=s.map(i=>Math.floor(i/BSN)); const x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+  const x=B0+BC*x0+5, y=B0+BC*y0+5, w=BC*(x1-x0+1)-10, h=BC*(y1-y0+1)-10; seed(si*19+3); const horiz=y0===y1;
+  const pts=horiz?[[x+6,y],[x+w-12,y],[x+w,y+h/2],[x+w-12,y+h],[x+6,y+h],[x,y+h/2]]:[[x,y+6],[x+w/2,y],[x+w,y+6],[x+w,y+h-12],[x+w/2,y+h],[x,y+h-12]];
+  hatch(svg,P(pts),[x,y,w,h],color,{gap:3,solid:.2,o:.45}); pencil(svg,rPoly(pts,true,.5),{w:2}); }); }
+function shotMarks(svg,shots,keyp){ shots.forEach((v,i)=>{ if(!v) return; const cx=B0+BC*(i%BSN)+BC/2, cy=B0+BC*Math.floor(i/BSN)+BC/2; seed(i*13+7);
+  if(v===1){ const d=el("path",{d:C(cx+J(1),cy+J(1),4),fill:"#2f6fd6",opacity:.75},svg); if(fresh(keyp+i)) popIn(d); }
+  else { const a=pencil(svg,rLine(cx-12,cy-12,cx+12,cy+12,.6),{w:5,c:"#d9372b"}), b=pencil(svg,rLine(cx+12,cy-12,cx-12,cy+12,.6),{w:5,c:"#d9372b"}); if(mark(a,keyp+i,140)) drawOn(b,140,150); } }); }
+function drawBS(svg,g,r){ svg.setAttribute("viewBox","0 0 400 380");
+  const me=S.mode==="cpu"?0:S.me, foe=1-me;
+  if(g.phase==="place"){
+    seaGrid(svg,61);
+    if(!g.fleets[me]){ if(!S.myFleet||S.myFleetKey!==S.st.round) { S.myFleet=randomFleet(); S.myFleetKey=S.st.round; }
+      shipsOn(svg,S.myFleet,COL[me]); $("#bsPanel").classList.remove("hidden"); r.prompt="Your fleet: shuffle until you like it"; r.status="Ships: 4, 3, 3, 2, 2 squares. They can't touch the same square."; }
+    else { shipsOn(svg,g.fleets[me],COL[me]); r.prompt= S.mode==="cpu"?"The computer is hiding its ships…":`Waiting for ${nm(foe)} to hide their ships…`; }
+    return; }
+  // big grid: my shots at the enemy
+  seaGrid(svg,62);
+  const myShots=g.shots[me]; const foeFleet=g.fleets[foe];
+  foeFleet.forEach((s,si)=>{ if(shipSunk(s,myShots) || g.phase==="done") shipsOn(svg,[s],COL[foe]); });
+  shotMarks(svg,myShots,"m");
+  if(!g.res && g.turn===me){ for(let i=0;i<BSN*BSN;i++) if(!myShots[i]) hit(svg,B0+BC*(i%BSN),B0+BC*Math.floor(i/BSN),BC,BC,()=>act({t:"shoot",i})); }
+  // small grid: my fleet and their shots
+  $("#mini").classList.remove("hidden"); const m=$("#board2"); m.innerHTML=""; m.setAttribute("viewBox","0 0 400 380");
+  seaGrid(m,63); shipsOn(m,g.fleets[me],COL[me]); shotMarks(m,g.shots[foe],"t");
+  const left=foeFleet.filter(s=>!shipSunk(s,myShots)).length, mineLeft=g.fleets[me].filter(s=>!shipSunk(s,g.shots[foe])).length;
+  if(!g.res) r.prompt = g.turn===me ? "Your shot: tap a square" : (S.mode==="cpu"?"The computer is aiming…":`${nm(foe)} is aiming…`);
+  const L=g.last; let lastTxt="";
+  if(L){ const sq=COLS[L.i%BSN]+(Math.floor(L.i/BSN)+1); lastTxt=`${you(L.p)} fired at ${sq}: ${L.sunk?"sunk a ship!":L.hit?"hit!":"miss."} `;
+    const k="shot"+L.p+"-"+L.i; if(fresh(k)){ setTimeout(()=>{ if(L.hit) SFX.boom(); else SFX.splash(); },80); } }
+  r.status=`${lastTxt}Ships left: ${S.mode==="cpu"?"computer":nm(foe)} ${left} · you ${mineLeft}`;
+}
+
+/* pass-and-play hand-over screen (hangman word secrecy) */
+function coverCheck(){ const st=S.st, g=st.g; if(S.mode!=="pass"||st.game!=="hang"||!g){ return; }
+  let key="", text="";
+  if(g.phase==="set"){ key="set"+st.round; text=`Pass the phone to ${nm(g.setter)}.<br>${nm(1-g.setter)}, no peeking while they choose a word!`; }
+  else if(g.phase==="guess"&&!g.guessed){ key="guess"+st.round; text=`Pass the phone to ${nm(1-g.setter)}.<br>Time to guess the word!`; }
+  if(key && S.coverKey!==key){ S.coverKey=key; $("#coverText").innerHTML=text.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/&lt;br&gt;/g,"<br>"); $("#cover").classList.remove("hidden"); } }
+$("#btnCover").onclick=()=>{ $("#cover").classList.add("hidden"); if(!$("#setPanel").classList.contains("hidden")) setTimeout(()=>$("#wordIn").focus(),50); };
+
+/* ---------- new version banner (same as Paper Penalties) ---------- */
+const APP_VERSION="1.0", APP_DATE="18 Dec 2026";
+const verNum=v=>String(v||"").split(".").map(n=>parseInt(n)||0);
+const verNewer=(a,b)=>{ const x=verNum(a), y=verNum(b); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
+let updVer=null, updLast=0;
+function updShow(){ const b=$("#updbar"); if(!updVer){ b.hidden=true; return; }
+  b.innerHTML=`<b>New version ${clean(updVer).replace(/[^0-9.]/g,"")} available</b><span>Tap to update</span>`; b.hidden=!(screen==="home"||screen==="menu"); }
+async function checkUpdate(force){
+  if(!/^https?:/.test(location.protocol)||updVer) return;
+  if(!force && Date.now()-updLast<60000) return; updLast=Date.now();
+  try{ const r=await fetch(location.pathname.replace(/[^\/]*$/,"")+"version.json?c="+Date.now(),{cache:"no-store"}); if(!r.ok) return;
+    const j=await r.json(); if(j && j.version && verNewer(j.version,APP_VERSION)){ updVer=String(j.version); updShow(); } }catch(e){}
+}
+$("#updbar").onclick=()=>{ $("#updbar").innerHTML="<b>Updating…</b>"; location.replace(location.pathname+"?v="+encodeURIComponent(updVer||Date.now())); };
+$("#appVer").textContent=`Version ${APP_VERSION} · ${APP_DATE}`;
+$("#btnUpd").onclick=async()=>{
+  const b=$("#btnUpd");
+  if(!/^https?:/.test(location.protocol)){ b.textContent="Updates are checked online"; return; }
+  if(updVer){ $("#updbar").click(); return; }
+  b.textContent="Checking…"; await checkUpdate(true);
+  b.textContent = updVer ? `Version ${updVer} is ready: tap the banner` : "You have the latest version";
+  setTimeout(()=>{ b.textContent="Check for update"; },4000);
+};
+setTimeout(checkUpdate,6000); setInterval(checkUpdate,5*60000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(); });
+addEventListener("online",()=>checkUpdate());
+if("serviceWorker" in navigator && location.protocol==="https:") addEventListener("load",()=>{ try{ navigator.serviceWorker.register("sw.js").catch(()=>{}); }catch(e){} });
+
+/* ---------- wiring ---------- */
+function startLocal(mode){ SFX.unlock(); S.mode=mode; S.me=0; S.host=true; S.myName=getName(); clearTimeout(S.cpuT); S.cpuT=null;
+  let p2="Computer"; if(mode==="pass"){ try{ p2=localStorage.getItem("pg-p2")||"Player 2"; }catch(e){ p2="Player 2"; } $("#p2In").value=p2==="Player 2"?"":p2; }
+  S.st=newState([S.myName,p2]); try{ const d=parseInt(localStorage.getItem("pg-dots")); if([3,4,5].includes(d)) S.st.dots=d; }catch(e){}
+  S.resKey=""; S.coverKey=""; render(); try{ navigator.wakeLock && navigator.wakeLock.request("screen").catch(()=>{}); }catch(e){} }
+$("#btnCpu").onclick=()=>startLocal("cpu");
+$("#btnPass").onclick=()=>startLocal("pass");
+$("#p2In").oninput=()=>{ const v=clean($("#p2In").value.trim()); S.st.names[1]=v||"Player 2"; try{ localStorage.setItem("pg-p2",v); }catch(e){} };
+$("#btnHost").onclick=async()=>{
+  SFX.unlock(); if(roomState!=="ok") return;
+  S.myName=getName(); S.host=true;
+  $("#btnHost").disabled=true; $("#roomNote").textContent="Setting up a game…";
+  let ok=false; for(let k=0;k<3;k++){ S.code=genCode(); ok=await enterRoom(); if(ok!=="taken") break; }
+  ok=ok===true; $("#btnHost").disabled=false; updRoomNote();
+  if(!ok){ $("#roomNote").textContent="Couldn't open a game just now. Try again in a moment."; return; }
+  $("#lobbyTitle").textContent="Your game"; $("#lobbyCode").textContent=S.code;
+  $("#lobbyNote").textContent="On the other phone, open this page, tap Join a game and write in this code.";
+  show("lobby"); sync();
+};
+$("#btnJoin").onclick=()=>{ $("#joinNote").textContent=""; show("join"); setTimeout(()=>$("#codeIn").focus(),50); };
+$("#btnJoinBack").onclick=()=>show("home");
+$("#btnJoinGo").onclick=async()=>{
+  SFX.unlock();
+  const c=$("#codeIn").value.toUpperCase().replace(/[^A-Z]/g,"");
+  if(c.length!==4){ $("#joinNote").textContent="The code is 4 letters."; return; }
+  S.myName=getName(); S.host=false; S.code=c;
+  $("#btnJoinGo").disabled=true; $("#joinNote").textContent="Connecting…"; const ok=(await enterRoom())===true; $("#btnJoinGo").disabled=false; $("#joinNote").textContent="";
+  if(!ok){ $("#joinNote").textContent="Couldn't join just now. Try again in a moment."; return; }
+  $("#lobbyTitle").textContent="Joining…"; $("#lobbyCode").textContent=S.code;
+  $("#lobbyNote").textContent="Waiting for the host's phone…";
+  show("lobby"); sync();
+};
+$("#codeIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#btnJoinGo").click(); });
+$("#btnLobbyBack").onclick=leave;
+$("#btnMenuLeave").onclick=leave;
+$("#btnQuit").onclick=leave;
+$("#btnContents").onclick=()=>act({t:"menu"});
+$("#btnAgain").onclick=()=>act({t:"next"});
+$("#btnSound").onclick=()=>{ SFX.toggle(); $("#btnSound").textContent=SFX.isOn()?"🔊 sound on":"🔇 sound off"; };
+document.querySelectorAll("#diffRow .pill").forEach(b=>b.onclick=()=>{ S.diff=+b.dataset.d; try{ localStorage.setItem("pg-diff",S.diff); }catch(e){} renderMenu(); });
+document.querySelectorAll("#sizeRow .pill").forEach(b=>b.onclick=()=>{ if(S.mode==="p2p"&&!S.host) return; S.st.dots=+b.dataset.s; try{ localStorage.setItem("pg-dots",S.st.dots); }catch(e){} if(S.mode==="p2p"){ S.st.seq++; pushPresence(); } renderMenu(); });
+$("#peekIn").onchange=()=>$("#wordIn").classList.toggle("secret",!$("#peekIn").checked);
+$("#btnSetWord").onclick=()=>{ const w=cleanWord($("#wordIn").value); if(!w){ $("#setNote").textContent="Use letters only: at least 2, up to 20 including spaces."; return; }
+  $("#setNote").textContent=""; act({t:"set",word:w,cat:$("#clueIn").value.trim()}); $("#wordIn").value=""; $("#clueIn").value=""; };
+$("#wordIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#btnSetWord").click(); });
+$("#btnRandWord").onclick=()=>{ const [w,c]=pickRandom(WORDLIST); $("#setNote").textContent=""; act({t:"set",word:w,cat:c}); };
+$("#btnShuffle").onclick=()=>{ S.myFleet=randomFleet(); SFX.scratch(.15); render(); };
+$("#btnReady").onclick=()=>{ if(S.myFleet) act({t:"fleet",ships:S.myFleet}); };
+// keyboard for hangman on computers
+addEventListener("keydown",e=>{ if(screen!=="game"||!S.st||S.st.game!=="hang"||e.target.tagName==="INPUT") return; const k=e.key.toUpperCase(); if(/^[A-Z]$/.test(k)){ const b=[...$("#keys").children].find(x=>x.textContent===k); if(b&&!b.disabled) b.click(); } });
+try{ const n=localStorage.getItem("pg-name")||localStorage.getItem("pp-name"); if(n) $("#nameIn").value=n; }catch(e){}
+
+buildTitle(); buildToc();
+initRoom();
+</script>
+</body>
+</html>
