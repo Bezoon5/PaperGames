@@ -3,21 +3,27 @@
 Pencil-and-paper games for one or two phones, drawn on a page of a school exercise book. It's the same hand-drawn style as [Paper Penalties](https://github.com/Bezoon5/Paper-Penalties).
 
 <p align="center">
-  <img src="screenshots/title.png" alt="Title page" width="200">
-  <img src="screenshots/contents.png" alt="Contents page" width="200">
-  <img src="screenshots/hangman.png" alt="Hangman" width="200">
-  <img src="screenshots/battleships.png" alt="Battleships" width="200">
+  <img src="screenshots/cover.png" alt="Notepad cover" width="190">
+  <img src="screenshots/players.png" alt="Who's playing?" width="190">
+  <img src="screenshots/contents.png" alt="Contents page" width="190">
+  <img src="screenshots/hangman.png" alt="Hangman" width="190">
 </p>
+<p align="center"><img src="screenshots/landscape.png" alt="Four in a Row, sideways" width="420"></p>
 
 ## Play
 
 **▶ https://bezoon5.github.io/PaperGames/** (once GitHub Pages is switched on, see below)
 
-- **Play the computer:** on one phone, with easy, medium and hard settings.
-- **Pass and play:** two players on one phone.
-- **Two phones:** one phone taps **Host a game** and gets a 4-letter code. The other phone opens the same page, taps **Join a game** and types the code. Both phones need an internet connection to find each other.
+The app opens on the front of a spiral notepad. Tap it and the page turns:
 
-After that, the **Contents** page lists the games. In a two-phone game, either player can pick. Scores are kept with tally marks until you leave.
+1. **Cover:** tap to open. The coloured dots change the cover colour.
+2. **Who's playing?** Tick one, then write in the names:
+   - **Me v the computer:** one phone, with easy, medium and hard settings.
+   - **Two players on one phone:** pass and play.
+   - **Two phones:** one phone taps **Host a game** and gets a 4-letter code, then **Share invite** to send a link by message. The link opens Paper Games on the other phone with the code filled in, so they just write their name and tap **Join a game**. They can also open the page and type the code. Both phones need an internet connection to find each other.
+3. **Contents:** pick a game. In a two-phone game, either player can pick. Scores are kept with tally marks until you leave.
+
+**Sideways or upright:** every game works both ways. Turn the phone (or tablet) sideways and the board moves to the left, with the scores and buttons beside it.
 
 Tip: in Safari, tap **Share → Add to Home Screen**. The game then gets its own icon (the crayon noughts and crosses) and opens full screen.
 
@@ -35,7 +41,7 @@ In pass-and-play Hangman, a "pass the phone" page hides the word while it's type
 
 ## Updates
 
-When a new version goes live, a **New version available · Tap to update** banner appears on the home and contents pages (never mid-game). The version number and **Check for update** are at the bottom of the title page. Once installed, the game also opens with no signal (the computer and pass-and-play work offline).
+When a new version goes live, a **New version available · Tap to update** banner appears on the cover, Who's playing? and contents pages (never mid-game). The version number and **Check for update** are at the bottom of the cover. Once installed, the game also opens with no signal (the computer and pass-and-play work offline).
 
 Every version can still be opened at its own link: see [CHANGELOG.md](CHANGELOG.md).
 
@@ -51,4 +57,5 @@ Settings → Pages → Source: **Deploy from a branch** → Branch: **main**, fo
 - **Two-phone play:**
   - It connects the same way as Paper Penalties: [PeerJS](https://peerjs.com/) (WebRTC) on GitHub Pages, or Claude's shared-page room when opened as a Claude artifact.
   - The host phone keeps the game and checks every move. The joining phone sends its moves and draws what the host sends back, so the two phones can never disagree.
+- **Invite links** look like `…/PaperGames/?join=ABCD`.
 - **Testing two phones on one computer:** open `index.html?net=local` in two tabs of the same browser.

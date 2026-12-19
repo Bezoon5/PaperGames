@@ -2,7 +2,7 @@
    The page is fetched fresh whenever there's a connection (so updates arrive straight away),
    and the last copy is used when there isn't. Fonts, icons and the two-phone library are kept once seen.
    Bump CACHE with each release. */
-const CACHE='papergames-v1.0';
+const CACHE='papergames-v1.1';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

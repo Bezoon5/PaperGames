@@ -17,16 +17,49 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{
+  background:#3b3631;
+  font-family:"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive;
+  color:#2b2b2b;font-size:20px;line-height:1.35;
+  -webkit-tap-highlight-color:transparent;overflow-x:hidden;
+}
+/* every screen is a page of a top-bound notepad */
+.page{position:relative;min-height:100vh;min-height:100dvh;padding-top:30px;
   background-color:#fbf8ef;
   background-image:
     linear-gradient(to right, transparent 30px, rgba(226,90,90,.55) 30px, rgba(226,90,90,.55) 32px, transparent 32px),
     repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(90,140,210,.28) 27px, rgba(90,140,210,.28) 28px),
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .40  0 0 0 0 .30  0 0 0 .10 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>");
-  font-family:"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive;
-  color:#2b2b2b;font-size:20px;line-height:1.35;
-  -webkit-tap-highlight-color:transparent;
-}
-.app{max-width:520px;margin:0 auto;padding:12px 12px 32px 42px}
+  background-position:0 0,0 30px,0 0}
+.page::before{content:"";position:absolute;left:0;right:0;top:-6px;height:40px;z-index:3;pointer-events:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='40'><ellipse cx='17' cy='31' rx='4.6' ry='4' fill='%23574f47'/><path d='M14.5 32 C 8 20, 9.5 4, 17 3 C 24.5 4, 25.5 16, 20.5 30' fill='none' stroke='%23878d96' stroke-width='3.4' stroke-linecap='round'/><path d='M15.5 30 C 11 20, 12 6, 17 5' fill='none' stroke='%23eef0f3' stroke-width='1.2' stroke-linecap='round'/></svg>") repeat-x 4px 0}
+.page.lift{position:fixed;inset:0;z-index:30;overflow:hidden;transform-origin:50% 26px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.page.lift > *{transform:translateY(var(--sy,0))}
+/* the cover */
+.page.cover{--cv:#b8352b;background-color:var(--cv);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:46px 16px 16px;cursor:pointer;
+  background-image:radial-gradient(ellipse at 25% 15%,rgba(255,255,255,.16),transparent 55%),radial-gradient(ellipse at 85% 95%,rgba(0,0,0,.28),transparent 60%),
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' seed='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");background-position:0 0}
+.coverlabel{background:#fffdf5;width:min(88vw,440px);border-radius:16px;padding:6px 18px 12px;box-shadow:0 5px 12px rgba(0,0,0,.35),inset 0 0 0 4px #fffdf5,inset 0 0 0 6px rgba(40,60,120,.55);transform:rotate(-1.4deg);color:#222}
+.coverlabel svg{max-width:360px;margin:0 auto}
+.ll{display:flex;align-items:flex-end;gap:8px;border-bottom:2px solid rgba(60,100,190,.45);min-height:36px;margin:0 4px}
+.ll b{font-weight:normal;color:#666;font-size:18px;width:74px;flex:none;padding-bottom:3px}
+.ll span{color:#1d3f9a;font-size:25px;line-height:1.1;padding-bottom:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#stickers{width:min(92vw,450px);margin-top:4px}
+.tap{font-size:25px;margin:4px 0 0;animation:bob 1.6s ease-in-out infinite;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.swatches{display:flex;gap:12px;margin:8px 0 0}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.85);cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,.3);padding:0}
+.sw.on{outline:3px solid #fff;outline-offset:2px}
+.cover .appver{color:rgba(255,255,255,.85)}
+.cover .appver .btn.link{color:#fff}
+/* who's playing */
+.modes{margin:6px 0 4px}
+.mode{display:flex;align-items:center;gap:12px;width:100%;font:inherit;font-size:24px;background:none;border:none;color:#222;padding:5px 2px;cursor:pointer;text-align:left;min-height:48px}
+.mode .box{width:30px;height:30px;flex:none;border:2.5px solid #333;border-radius:4px 7px 3px 6px;position:relative;transform:rotate(-2deg);background:rgba(255,255,255,.5)}
+.mode.on .box::after{content:"✓";position:absolute;left:3px;top:-17px;font-family:"Cabin Sketch",cursive;font-size:40px;color:#d9372b;line-height:1}
+.mode .sub{display:inline;margin-left:4px}
+.chip{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.chip.red{background:#e0442f}.chip.blue{background:#2f6fd6}
+.cpuname{font-size:26px;color:#1d3f9a;border-bottom:2px solid #444;padding:0 4px}
+.app{max-width:520px;margin:0 auto;padding:10px 12px 32px 42px}
 .hidden{display:none!important}
 svg{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none;touch-action:manipulation;overflow:hidden}
 .btn{font:inherit;font-size:23px;width:100%;padding:9px 14px;margin:7px 0;background:rgba(255,255,255,.55);color:#222;
@@ -84,8 +117,8 @@ input.line{font:inherit;font-size:26px;background:transparent;border:none;border
 .key.wrong{color:#b33;border-color:#b33;opacity:.45;text-decoration:line-through;text-decoration-thickness:3px}
 .keys.off .key:not(.right):not(.wrong){opacity:.5}
 /* cover for pass-and-play */
-.cover{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(251,248,239,.97)}
-.cover .sticky{max-width:340px;text-align:center;font-size:23px}
+.hand{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(251,248,239,.97)}
+.hand .sticky{max-width:340px;text-align:center;font-size:23px}
 /* version + new-version banner */
 .appver{text-align:center;color:#666;font-size:16px;margin:14px 0 0}
 .appver .btn.link{display:inline;width:auto;padding:0;margin:0;font-size:16px}
@@ -98,109 +131,145 @@ input.line{font:inherit;font-size:26px;background:transparent;border:none;border
 #mini{width:58%;margin:2px auto 0}
 #mini .note{text-align:center;margin:0}
 .cell{cursor:pointer}
-/* landscape: board on the left, everything else on the right */
-@media (orientation:landscape) and (max-height:700px){
-  .app{max-width:1100px;padding:8px 14px 10px 44px}
-  #game:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,38%);grid-template-rows:auto 1fr;column-gap:18px;height:calc(100vh - 18px);height:calc(100dvh - 18px)}
-  .gmid{grid-column:1;grid-row:1 / span 2;align-self:center;display:flex;gap:10px;align-items:center;justify-content:center;max-height:100%}
-  #board{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);width:auto;max-width:100%;flex:1 1 auto}
-  #mini{width:34%;flex:none}
+/* landscape (phones on their side, tablets, computers): board on the left, everything else on the right */
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+  .app{max-width:1100px;padding:4px 14px 8px 44px}
+  #game:not(.hidden) .app{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,36%);grid-template-rows:auto 1fr;column-gap:18px;height:calc(100vh - 34px);height:calc(100dvh - 34px)}
+  .gmid{grid-column:1;grid-row:1 / span 2;align-self:center;display:flex;gap:12px;align-items:center;justify-content:center;max-height:100%;min-height:0;height:100%}
+  #board{height:100%;max-height:calc(100vh - 42px);max-height:calc(100dvh - 42px);width:auto;max-width:100%;flex:0 1 auto;min-width:0}
+  #mini{width:auto;height:58%;flex:none;display:flex;flex-direction:column;align-items:center}
+  #mini svg{height:100%;width:auto}
+  .gmid.two #board{width:61%;height:auto;max-height:100%;flex:none}
+  .gmid.two #mini{width:35%;height:auto}
+  .gmid.two #mini svg{width:100%;height:auto}
   .gtop{grid-column:2;grid-row:1}
   .gbot{grid-column:2;grid-row:2;overflow-y:auto;min-height:0}
   .prompt{font-size:21px;min-height:28px}
   .prompt.big{font-size:28px}
   #game .btn{font-size:21px;padding:6px 12px;margin:5px 0}
-  .key{font-size:21px}
-  #home:not(.hidden),#menu:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-items:start}
-  #title{grid-column:1;grid-row:1 / span 9;position:sticky;top:8px;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
-  #home > :not(#title){grid-column:2}
-  #menu > *{grid-column:auto;min-width:0}
+  .key{font-size:21px;padding:1px 0}
+  .keys{gap:2px}
+  #players:not(.hidden) .app,#menu:not(.hidden) .app,#lobby:not(.hidden) .app,#join:not(.hidden) .app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:26px;align-items:start}
+  #players .app > *,#menu .app > *{min-width:0}
   .ti .nm{white-space:normal}
+  .page.cover{flex-direction:row;flex-wrap:wrap;align-content:center;column-gap:24px;padding-top:40px}
+  .coverlabel{width:min(48vw,440px)}
+  .coverside{display:flex;flex-direction:column;align-items:center;width:min(40vw,400px)}
+  #stickers{width:100%}
+}
+@media (orientation:landscape) and (min-aspect-ratio:5/4) and (max-height:460px){
+  .coverlabel svg{max-height:110px}
+  .ll{min-height:30px}
+  .h{font-size:28px}
+  .mode{min-height:40px;font-size:22px}
 }
 </style>
 </head>
 <body>
-<div class="app">
-
-  <section id="home">
-    <svg id="title" viewBox="0 0 400 300" aria-label="Paper Games"></svg>
-    <div class="field">
-      <label for="nameIn">Your name:</label>
-      <input class="line" id="nameIn" maxlength="14" placeholder="e.g. Dad" autocomplete="off">
-    </div>
-    <button class="btn go tilt" id="btnCpu">Play the computer</button>
-    <button class="btn yellow tilt2" id="btnPass">Pass and play <span class="sub">two players, one phone</span></button>
-    <div class="row">
-      <button class="btn blue tilt2" id="btnHost" disabled>Host a game</button>
-      <button class="btn blue tilt" id="btnJoin" disabled>Join a game</button>
-    </div>
-    <p class="note" id="roomNote">Checking two-phone connection…</p>
+<section class="page cover" id="cover" aria-label="Open the notepad">
+  <div class="coverlabel">
+    <svg id="title" viewBox="0 0 400 158" aria-label="Paper Games"></svg>
+    <div class="ll"><b>Name</b><span id="coverName"></span></div>
+    <div class="ll"><b>Subject</b><span>Games</span></div>
+  </div>
+  <div class="coverside">
+    <svg id="stickers" viewBox="0 0 400 120" aria-hidden="true"></svg>
+    <p class="tap">Tap to open</p>
+    <div class="swatches" id="swatches"></div>
     <p class="appver"><span id="appVer"></span> · <button class="btn link" id="btnUpd" type="button">Check for update</button></p>
-  </section>
+  </div>
+</section>
 
-  <section id="join" class="hidden">
-    <div class="h">Join a game</div>
-    <p class="note">Type the code from the host's phone.</p>
-    <div class="field" style="margin-top:14px"><input class="line" id="codeIn" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters"></div>
-    <p class="note" id="joinNote"></p>
-    <button class="btn go tilt" id="btnJoinGo">Join</button>
-    <button class="btn link" id="btnJoinBack">Back</button>
-  </section>
-
-  <section id="lobby" class="hidden">
-    <div class="h" id="lobbyTitle">Your game</div>
-    <div class="sticky pink" style="text-align:center">
-      <div class="note" style="margin:0">Game code</div>
-      <div class="code" id="lobbyCode">----</div>
-      <div class="note" id="lobbyNote"></div>
+<section class="page hidden" id="players"><div class="app">
+  <div>
+    <div class="h">Who's playing?</div>
+    <div class="sticky hidden" id="inviteNote"></div>
+    <div class="modes" id="modes">
+      <button class="mode" data-m="cpu"><span class="box"></span><span>Me v the computer</span></button>
+      <button class="mode" data-m="pass"><span class="box"></span><span>Two players <span class="sub">on one phone</span></span></button>
+      <button class="mode" data-m="p2p"><span class="box"></span><span>Two phones <span class="sub">each on their own</span></span></button>
     </div>
-    <button class="btn link" id="btnLobbyBack">Cancel</button>
-  </section>
-
-  <section id="menu" class="hidden">
-    <div>
-      <div class="h" style="text-align:center">Contents</div>
-      <p class="who" id="menuWho"></p>
-      <div class="field hidden" id="p2Field"><label for="p2In">Player 2:</label><input class="line" id="p2In" maxlength="14" placeholder="e.g. Mum" autocomplete="off"></div>
-      <ul class="toc" id="toc"></ul>
-    </div>
-    <div>
-      <div class="opts hidden" id="diffRow"><span class="lab">Computer:</span><button class="pill" data-d="0">easy</button><button class="pill" data-d="1">medium</button><button class="pill" data-d="2">hard</button></div>
-      <div class="opts" id="sizeRow"><span class="lab">Dots &amp; Boxes size:</span><button class="pill" data-s="3">3×3</button><button class="pill" data-s="4">4×4</button><button class="pill" data-s="5">5×5</button></div>
-      <p class="note" id="menuNote"></p>
-      <p class="status" id="menuStatus"></p>
-      <button class="btn link" id="btnMenuLeave">Leave</button>
-    </div>
-  </section>
-
-  <section id="game" class="hidden">
-    <div class="gtop">
-      <svg id="score" viewBox="0 0 400 84"></svg>
-      <div class="tools"><button class="btn link" id="btnSound"></button></div>
-      <div class="prompt" id="prompt"></div>
-    </div>
-    <div class="gmid">
-      <svg id="board" viewBox="0 0 400 400"></svg>
-      <div id="mini" class="hidden"><svg id="board2" viewBox="0 0 400 400"></svg><p class="note">Your fleet</p></div>
-    </div>
-    <div class="gbot">
-      <div id="setPanel" class="hidden">
-        <div class="field"><label for="wordIn" id="wordLab">Word or phrase:</label><input class="line secret" id="wordIn" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"></div>
-        <label class="note" style="display:block"><input type="checkbox" id="peekIn"> show letters</label>
-        <div class="field"><label for="clueIn">Clue (optional):</label><input class="line" id="clueIn" maxlength="24" autocomplete="off" placeholder="e.g. animal"></div>
-        <p class="note" id="setNote"></p>
-        <div class="row"><button class="btn go tilt" id="btnSetWord">Use this word</button><button class="btn yellow tilt2" id="btnRandWord">Pick one for me</button></div>
+  </div>
+  <div>
+    <div class="field"><label for="nameIn"><span class="chip red"></span><span id="p1Lab">Player 1</span></label><input class="line" id="nameIn" maxlength="14" placeholder="e.g. Dad" autocomplete="off"></div>
+    <div class="field" id="p2Wrap"><label for="p2In"><span class="chip blue"></span>Player 2</label><input class="line" id="p2In" maxlength="14" placeholder="e.g. Harry" autocomplete="off"></div>
+    <div class="field hidden" id="cpuWrap"><label><span class="chip blue"></span>Player 2</label><div class="cpuname">The computer</div>
+      <div class="opts" id="diffRow2"><span class="lab">How hard:</span><button class="pill" data-d="0">easy</button><button class="pill" data-d="1">medium</button><button class="pill" data-d="2">hard</button></div></div>
+    <button class="btn go tilt" id="btnNext">Turn the page ›</button>
+    <div id="p2pWrap" class="hidden">
+      <div class="row">
+        <button class="btn blue tilt2" id="btnHost" disabled>Host a game</button>
+        <button class="btn blue tilt" id="btnJoin" disabled>Join a game</button>
       </div>
-      <div id="keys" class="keys hidden"></div>
-      <div id="bsPanel" class="hidden row"><button class="btn yellow tilt" id="btnShuffle">Shuffle ships</button><button class="btn go tilt2" id="btnReady">Ready!</button></div>
-      <div class="status" id="status"></div>
-      <div id="endBtns" class="hidden"><button class="btn go tilt" id="btnAgain">Play again</button></div>
-      <div class="row"><button class="btn link" id="btnContents">Contents</button><button class="btn link" id="btnQuit">Leave</button></div>
+      <p class="note" id="roomNote">Checking two-phone connection…</p>
     </div>
-  </section>
+    <button class="btn link" id="btnClose">‹ Close the notepad</button>
+  </div>
+</div></section>
 
-</div>
-<div class="cover hidden" id="cover"><div class="sticky"><div id="coverText"></div><button class="btn go" id="btnCover" style="margin-top:12px">Ready</button></div></div>
+<section class="page hidden" id="join"><div class="app"><div>
+  <div class="h">Join a game</div>
+  <p class="note">Type the code from the host's phone.</p>
+  <div class="field" style="margin-top:14px"><input class="line" id="codeIn" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters"></div>
+  <p class="note" id="joinNote"></p>
+  <button class="btn go tilt" id="btnJoinGo">Join</button>
+  <button class="btn link" id="btnJoinBack">Back</button>
+</div></div></section>
+
+<section class="page hidden" id="lobby"><div class="app"><div>
+  <div class="h" id="lobbyTitle">Your game</div>
+  <div class="sticky pink" style="text-align:center">
+    <div class="note" style="margin:0">Game code</div>
+    <div class="code" id="lobbyCode">----</div>
+    <div class="note" id="lobbyNote"></div>
+  </div>
+  <button class="btn yellow tilt" id="btnShare">Share invite</button>
+  <p class="note" id="shareNote"></p>
+  <button class="btn link" id="btnLobbyBack">Cancel</button>
+</div></div></section>
+
+<section class="page hidden" id="menu"><div class="app">
+  <div>
+    <div class="h" style="text-align:center">Contents</div>
+    <p class="who" id="menuWho"></p>
+    <ul class="toc" id="toc"></ul>
+  </div>
+  <div>
+    <div class="opts hidden" id="diffRow"><span class="lab">Computer:</span><button class="pill" data-d="0">easy</button><button class="pill" data-d="1">medium</button><button class="pill" data-d="2">hard</button></div>
+    <div class="opts" id="sizeRow"><span class="lab">Dots &amp; Boxes size:</span><button class="pill" data-s="3">3×3</button><button class="pill" data-s="4">4×4</button><button class="pill" data-s="5">5×5</button></div>
+    <p class="note" id="menuNote"></p>
+    <p class="status" id="menuStatus"></p>
+    <button class="btn link" id="btnMenuLeave">‹ Change players</button>
+  </div>
+</div></section>
+
+<section class="page hidden" id="game"><div class="app">
+  <div class="gtop">
+    <svg id="score" viewBox="0 0 400 84"></svg>
+    <div class="tools"><button class="btn link" id="btnSound"></button></div>
+    <div class="prompt" id="prompt"></div>
+  </div>
+  <div class="gmid">
+    <svg id="board" viewBox="0 0 400 400"></svg>
+    <div id="mini" class="hidden"><svg id="board2" viewBox="0 0 400 380"></svg><p class="note">Your fleet</p></div>
+  </div>
+  <div class="gbot">
+    <div id="setPanel" class="hidden">
+      <div class="field"><label for="wordIn" id="wordLab">Word or phrase:</label><input class="line secret" id="wordIn" maxlength="20" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false"></div>
+      <label class="note" style="display:block"><input type="checkbox" id="peekIn"> show letters</label>
+      <div class="field"><label for="clueIn">Clue (optional):</label><input class="line" id="clueIn" maxlength="24" autocomplete="off" placeholder="e.g. animal"></div>
+      <p class="note" id="setNote"></p>
+      <div class="row"><button class="btn go tilt" id="btnSetWord">Use this word</button><button class="btn yellow tilt2" id="btnRandWord">Pick one for me</button></div>
+    </div>
+    <div id="keys" class="keys hidden"></div>
+    <div id="bsPanel" class="hidden row"><button class="btn yellow tilt" id="btnShuffle">Shuffle ships</button><button class="btn go tilt2" id="btnReady">Ready!</button></div>
+    <div class="status" id="status"></div>
+    <div id="endBtns" class="hidden"><button class="btn go tilt" id="btnAgain">Play again</button></div>
+    <div class="row"><button class="btn link" id="btnContents">Contents</button><button class="btn link" id="btnQuit">Leave</button></div>
+  </div>
+</div></section>
+
+<div class="hand hidden" id="hand"><div class="sticky"><div id="handText"></div><button class="btn go" id="btnHand" style="margin-top:12px">Ready</button></div></div>
 <button class="updbar" id="updbar" type="button" hidden></button>
 
 <script>
@@ -273,11 +342,14 @@ const SFX=(()=>{
   function boom(){ if(!live()) return; const t=ctx.currentTime; tone(t,"sine",120,38,.5,.8); const s=ctx.createBufferSource(); s.buffer=noise(); const b=ctx.createBiquadFilter(); b.type="lowpass"; b.frequency.value=700;
     const g=ctx.createGain(); g.gain.setValueAtTime(.5,t); g.gain.exponentialRampToValueAtTime(.0001,t+.6); s.connect(b); b.connect(g); g.connect(master); s.start(t); s.stop(t+.65); }
   function drop(){ if(!live()) return; const t=ctx.currentTime; tone(t,"sine",300,140,.09,.35); tone(t+.11,"sine",220,120,.07,.18); }
+  function flip(){ if(!live()) return; const t=ctx.currentTime, s=ctx.createBufferSource(); s.buffer=noise(); const b=ctx.createBiquadFilter(); b.type="bandpass"; b.Q.value=.7;
+    b.frequency.setValueAtTime(900,t); b.frequency.exponentialRampToValueAtTime(4200,t+.32); const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.16,t+.08); g.gain.exponentialRampToValueAtTime(.0001,t+.42);
+    s.connect(b); b.connect(g); g.connect(master); s.start(t,Math.random()*.5); s.stop(t+.45); }
   function fanfare(){ if(!live()) return; const t=ctx.currentTime+.05; [523,659,784,1047].forEach((f,i)=>tone(t+i*.12,"triangle",f,f,i===3?.5:.16,.22)); }
   function aww(){ if(!live()) return; const t=ctx.currentTime; tone(t,"triangle",392,370,.25,.18); tone(t+.25,"triangle",330,262,.5,.18); }
   function unlock(){ if(!on) return; const c=ensure(); if(!c) return; try{ c.resume(); const b=c.createBuffer(1,1,22050), s=c.createBufferSource(); s.buffer=b; s.connect(c.destination); s.start(0); }catch(e){} }
   function toggle(){ on=!on; try{ localStorage.setItem("pg-sound",on?"on":"off"); }catch(e){} if(on) unlock(); }
-  return {scratch,pop,good,bad,splash,boom,drop,fanfare,aww,unlock,toggle,isOn:()=>on};
+  return {scratch,pop,good,bad,splash,boom,drop,flip,fanfare,aww,unlock,toggle,isOn:()=>on};
 })();
 
 /* ---------- words for hangman ---------- */
@@ -579,10 +651,30 @@ function sync(){
 }
 
 /* ---------- screens ---------- */
-let screen="home";
-function show(s){ if(screen===s) return; screen=s; for(const id of ["home","join","lobby","menu","game"]) $("#"+id).classList.toggle("hidden",id!==s); window.scrollTo(0,0); updShow(); }
+let screen="cover";
+// Pages of the notepad, front to back. Going forward lifts the page up over the rings; going back drops it down again.
+const PAGES=["cover","players","join","lobby","menu","game"];
+let flipping=null;
+function pin(el,y){ el.style.setProperty("--sy",(-y)+"px"); el.classList.add("lift"); }
+function unpin(el){ el.classList.remove("lift"); el.style.removeProperty("--sy"); el.style.transform=""; el.style.filter=""; }
+function show(s){
+  if(screen===s) return; const prev=screen, from=$("#"+prev), to=$("#"+s); screen=s;
+  if(flipping){ try{ flipping.finish(); }catch(e){} flipping=null; }
+  const back=PAGES.indexOf(s)<PAGES.indexOf(prev), y=window.scrollY;
+  for(const id of PAGES) if(id!==s&&id!==prev){ $("#"+id).classList.add("hidden"); unpin($("#"+id)); }
+  const calm=!from.animate || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  to.classList.remove("hidden");
+  if(calm){ from.classList.add("hidden"); window.scrollTo(0,0); updShow(); return; }
+  SFX.flip();
+  const up=[{transform:"perspective(2200px) rotateX(0deg)",filter:"brightness(1)"},{transform:"perspective(2200px) rotateX(-96deg)",filter:"brightness(.7)"}];
+  const opts={duration:560,easing:"cubic-bezier(.5,.05,.6,.95)"};
+  const done=(el,other)=>()=>{ unpin(el); if(el.id!==screen) el.classList.add("hidden"); if(other && other.id!==screen) other.classList.add("hidden"); if(flipping&&flipping._el===el) flipping=null; };
+  if(!back){ pin(from,y); window.scrollTo(0,0); flipping=from.animate(up,opts); flipping._el=from; flipping.onfinish=flipping.oncancel=done(from); }
+  else { pin(to,0); flipping=to.animate(up.slice().reverse(),opts); flipping._el=to; flipping.onfinish=flipping.oncancel=()=>{ done(to,from)(); window.scrollTo(0,0); }; }
+  updShow();
+}
 function getName(){ const n=clean($("#nameIn").value.trim())||"Player"; try{ localStorage.setItem("pg-name",n); }catch(e){} return n; }
-function leave(){ clearTimeout(S.cpuT); S.cpuT=null; if(nroom){ nroom.leave().catch(()=>{}); nroom=null; } S.mode=null; S.st=null; $("#cover").classList.add("hidden"); show("home"); }
+function leave(){ clearTimeout(S.cpuT); S.cpuT=null; if(nroom){ nroom.leave().catch(()=>{}); nroom=null; } S.mode=null; S.st=null; $("#hand").classList.add("hidden"); show("players"); }
 
 function render(){
   if(!S.mode) return;
@@ -594,42 +686,21 @@ function render(){
 
 /* ---------- title page ---------- */
 function buildTitle(){
-  const t=$("#title"); seed(9);
+  const t=$("#title"); t.innerHTML=""; seed(9);
   // title lettering
   txt(t,"Paper",{x:200,y:74,"text-anchor":"middle","font-size":78,"font-family":"Cabin Sketch,cursive","font-weight":700,fill:"#2f6fd6",stroke:"#1d3f7a","stroke-width":1.2,transform:"rotate(-5 200 60)"});
   txt(t,"Games",{x:208,y:142,"text-anchor":"middle","font-size":72,"font-family":"Cabin Sketch,cursive","font-weight":700,fill:"#e0442f",stroke:"#7a1d14","stroke-width":1.2,transform:"rotate(2 208 128)"});
   seed(21);
-  pencil(t,smooth([[96,152],[160,156],[230,150],[300,157],[322,153]]),{w:4,c:"#4cb042",o:.75});
-  pencil(t,smooth([[106,158],[176,160],[256,155],[316,160]]),{w:2.2,c:"#4cb042",o:.6});
-  // doodle 1: noughts and crosses
-  const g1=el("g",{transform:"translate(18,182) rotate(-4)"},t); seed(4);
-  for(const x of [33,66]) pencil(g1,rLine(x,4,x,96,1.2),{w:2});
-  for(const y of [33,66]) pencil(g1,rLine(4,y,96,y,1.2),{w:2});
-  const X=(g,cx,cy)=>{ pencil(g,rLine(cx-10,cy-10,cx+10,cy+10,.8),{w:4,c:COL[0]}); pencil(g,rLine(cx+10,cy-10,cx-10,cy+10,.8),{w:4,c:COL[0]}); };
-  const O=(g,cx,cy)=>pencil(g,rEllipse(cx,cy,11,11,.08),{w:4,c:COL[1]});
-  X(g1,16,16); O(g1,50,50); X(g1,84,16); O(g1,84,50); X(g1,50,16);
-  pencil(g1,rLine(4,16,96,17,1),{w:2.6,c:"#2b2b2b"});
-  // doodle 2: hangman
-  const g2=el("g",{transform:"translate(146,176)"},t); seed(8);
-  pencil(g2,rLine(4,104,70,104,1),{w:2.2}); pencil(g2,rLine(18,104,18,8,1),{w:2.2}); pencil(g2,rLine(14,10,66,10,1),{w:2.2}); pencil(g2,rLine(18,32,40,10,.6),{w:1.6});
-  pencil(g2,rLine(62,10,62,24,.4),{w:1.6}); pencil(g2,rEllipse(62,33,9,9,.06),{w:2});
-  pencil(g2,rLine(62,42,62,68,.6),{w:2}); pencil(g2,rLine(62,50,50,62,.5),{w:2});
-  ["_","_","_"].forEach((c,i)=>pencil(g2,rLine(82+i*16,104,94+i*16,104,.3),{w:2}));
-  txt(g2,"A",{x:88,y:100,"text-anchor":"middle","font-size":20,"font-family":"Cabin Sketch,cursive",fill:COL[1]});
-  // doodle 3: dots and boxes / four in a row / ships
-  const g3=el("g",{transform:"translate(278,186) rotate(3)"},t); seed(15);
-  for(let r=0;r<4;r++) for(let c=0;c<4;c++) el("circle",{cx:6+c*30,cy:6+r*30,r:3.2,fill:"#2b2b2b"},g3);
-  pencil(g3,rLine(6,6,36,6,.5),{w:3.5,c:COL[0]}); pencil(g3,rLine(6,6,6,36,.5),{w:3.5,c:COL[1]}); pencil(g3,rLine(36,6,36,36,.5),{w:3.5,c:COL[0]}); pencil(g3,rLine(6,36,36,36,.5),{w:3.5,c:COL[0]});
-  hatch(g3,P([[8,8],[34,8],[34,34],[8,34]]),[8,8,26,26],COL[0],{gap:2.6,solid:.25});
-  pencil(g3,rLine(66,36,96,36,.5),{w:3.5,c:COL[1]}); pencil(g3,rLine(66,66,66,96,.5),{w:3.5,c:COL[0]});
-  // little ship
-  const g4=el("g",{transform:"translate(250,268) scale(.9)"},t); seed(31);
-  pencil(g4,rPoly([[0,10],[60,10],[50,22],[8,22]],true,.6),{w:2}); pencil(g4,rLine(26,10,26,-6,.4),{w:2}); pencil(g4,rPoly([[26,-6],[40,2],[26,4]],true,.3),{w:1.6,c:COL[0]});
-  for(let k=0;k<3;k++) pencil(g4,smooth([[-10+k*30,28],[-2+k*30,24],[6+k*30,28],[14+k*30,24]]),{w:1.6,c:"#2f6fd6",o:.7});
-  // stars
-  seed(30);
-  for(const [x,y] of [[44,40],[356,96],[34,128],[372,24]]){ for(let i=0;i<3;i++){ const a=i*Math.PI/3; pencil(t,rLine(x-Math.cos(a)*7,y-Math.sin(a)*7,x+Math.cos(a)*7,y+Math.sin(a)*7,.4),{w:1.6,c:"#f2a930"}); } }
-  grain(t,400,300);
+  pencil(t,smooth([[96,150],[160,154],[230,148],[300,155],[322,151]]),{w:4,c:"#4cb042",o:.75});
+  pencil(t,smooth([[106,155],[176,157],[256,152],[316,156]]),{w:2.2,c:"#4cb042",o:.6});
+  grain(t,400,158);
+}
+function buildStickers(){ const t=$("#stickers"); t.innerHTML="";
+  ["ttt","hang","dots","c4","bs"].forEach((k,i)=>{ const cx=44+i*78, cy=58+(i%2?6:-4), rot=[-8,6,-4,9,-6][i];
+    const g=el("g",{transform:`rotate(${rot} ${cx} ${cy})`},t);
+    el("circle",{cx:cx+2,cy:cy+4,r:35,fill:"#000",opacity:.25},g); el("circle",{cx,cy,r:35,fill:"#fffdf5"},g);
+    const ic=el("g",{transform:`translate(${cx-26*1.05},${cy-26*1.05}) scale(1.05)`},g); tocIcon(ic,k); });
+  seed(30); for(const [x,y] of [[16,12],[384,108]]){ for(let i=0;i<3;i++){ const a=i*Math.PI/3; pencil(t,rLine(x-Math.cos(a)*8,y-Math.sin(a)*8,x+Math.cos(a)*8,y+Math.sin(a)*8,.4),{w:2.4,c:"#ffd34d"}); } }
 }
 
 /* ---------- contents page ---------- */
@@ -649,14 +720,13 @@ function buildToc(){ const ul=$("#toc"); ul.innerHTML="";
     const t=document.createElement("span"); t.className="nm"; t.textContent=GAMES[k].name; b.appendChild(t);
     const d=document.createElement("span"); d.className="dots"; b.appendChild(d);
     const pg=document.createElement("span"); pg.className="pg"; pg.textContent="p."+GAMES[k].page; b.appendChild(pg);
-    b.onclick=()=>{ SFX.unlock(); if(S.mode==="pass") S.st.names[1]=clean($("#p2In").value.trim())||"Player 2"; act({t:"choose",game:k,size:S.st.dots}); };
+    b.onclick=()=>{ SFX.unlock(); act({t:"choose",game:k,size:S.st.dots}); };
     li.appendChild(b); ul.appendChild(li); }); }
 function renderMenu(){
   const st=S.st;
-  $("#menuWho").textContent = S.mode==="cpu" ? `${nm(0)} v the computer` : S.mode==="pass" ? "Two players, one phone" : `${nm(0)} v ${nm(1)}`;
-  $("#p2Field").classList.toggle("hidden",S.mode!=="pass");
+  $("#menuWho").textContent = S.mode==="cpu" ? `${nm(0)} v the computer` : `${nm(0)} v ${nm(1)}`;
   $("#diffRow").classList.toggle("hidden",S.mode!=="cpu");
-  document.querySelectorAll("#diffRow .pill").forEach(b=>b.classList.toggle("on",+b.dataset.d===S.diff));
+  document.querySelectorAll("[data-d]").forEach(b=>b.classList.toggle("on",+b.dataset.d===S.diff));
   document.querySelectorAll("#sizeRow .pill").forEach(b=>{ b.classList.toggle("on",+b.dataset.s===st.dots); b.disabled=S.mode==="p2p"&&!S.host; });
   document.querySelectorAll("#toc .ti").forEach(b=>{ const g=GAMES[b.dataset.k]; b.disabled=!!(g.noPass&&S.mode==="pass");
     let sub=b.querySelector(".sub"); if(g.noPass&&S.mode==="pass"){ if(!sub){ sub=document.createElement("span"); sub.className="sub"; b.querySelector(".nm").appendChild(sub); } sub.textContent="needs two phones or the computer"; } else if(sub) sub.remove(); });
@@ -695,6 +765,7 @@ function renderGame(){
   renderScore();
   const board=$("#board"); board.innerHTML=""; board.setAttribute("viewBox","0 0 400 400");
   for(const id of ["#setPanel","#keys","#bsPanel","#mini"]) $(id).classList.add("hidden");
+  $(".gmid").classList.toggle("two",st.game==="bs"&&g.phase!=="place");
   $("#prompt").classList.remove("big");
   const r={prompt:"",status:""};
   if(st.game==="ttt") drawTTT(board,g,r);
@@ -849,16 +920,16 @@ function coverCheck(){ const st=S.st, g=st.g; if(S.mode!=="pass"||st.game!=="han
   let key="", text="";
   if(g.phase==="set"){ key="set"+st.round; text=`Pass the phone to ${nm(g.setter)}.<br>${nm(1-g.setter)}, no peeking while they choose a word!`; }
   else if(g.phase==="guess"&&!g.guessed){ key="guess"+st.round; text=`Pass the phone to ${nm(1-g.setter)}.<br>Time to guess the word!`; }
-  if(key && S.coverKey!==key){ S.coverKey=key; $("#coverText").innerHTML=text.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/&lt;br&gt;/g,"<br>"); $("#cover").classList.remove("hidden"); } }
-$("#btnCover").onclick=()=>{ $("#cover").classList.add("hidden"); if(!$("#setPanel").classList.contains("hidden")) setTimeout(()=>$("#wordIn").focus(),50); };
+  if(key && S.coverKey!==key){ S.coverKey=key; $("#handText").innerHTML=text.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/&lt;br&gt;/g,"<br>"); $("#hand").classList.remove("hidden"); } }
+$("#btnHand").onclick=()=>{ $("#hand").classList.add("hidden"); if(!$("#setPanel").classList.contains("hidden")) setTimeout(()=>$("#wordIn").focus(),50); };
 
 /* ---------- new version banner (same as Paper Penalties) ---------- */
-const APP_VERSION="1.0", APP_DATE="18 Dec 2026";
+const APP_VERSION="1.1", APP_DATE="19 Dec 2026";
 const verNum=v=>String(v||"").split(".").map(n=>parseInt(n)||0);
 const verNewer=(a,b)=>{ const x=verNum(a), y=verNum(b); for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); } return false; };
 let updVer=null, updLast=0;
 function updShow(){ const b=$("#updbar"); if(!updVer){ b.hidden=true; return; }
-  b.innerHTML=`<b>New version ${clean(updVer).replace(/[^0-9.]/g,"")} available</b><span>Tap to update</span>`; b.hidden=!(screen==="home"||screen==="menu"); }
+  b.innerHTML=`<b>New version ${clean(updVer).replace(/[^0-9.]/g,"")} available</b><span>Tap to update</span>`; b.hidden=!(screen==="cover"||screen==="players"||screen==="menu"); }
 async function checkUpdate(force){
   if(!/^https?:/.test(location.protocol)||updVer) return;
   if(!force && Date.now()-updLast<60000) return; updLast=Date.now();
@@ -882,12 +953,34 @@ if("serviceWorker" in navigator && location.protocol==="https:") addEventListene
 
 /* ---------- wiring ---------- */
 function startLocal(mode){ SFX.unlock(); S.mode=mode; S.me=0; S.host=true; S.myName=getName(); clearTimeout(S.cpuT); S.cpuT=null;
-  let p2="Computer"; if(mode==="pass"){ try{ p2=localStorage.getItem("pg-p2")||"Player 2"; }catch(e){ p2="Player 2"; } $("#p2In").value=p2==="Player 2"?"":p2; }
+  const p2 = mode==="cpu" ? "Computer" : (clean($("#p2In").value.trim())||"Player 2");
   S.st=newState([S.myName,p2]); try{ const d=parseInt(localStorage.getItem("pg-dots")); if([3,4,5].includes(d)) S.st.dots=d; }catch(e){}
   S.resKey=""; S.coverKey=""; render(); try{ navigator.wakeLock && navigator.wakeLock.request("screen").catch(()=>{}); }catch(e){} }
-$("#btnCpu").onclick=()=>startLocal("cpu");
-$("#btnPass").onclick=()=>startLocal("pass");
-$("#p2In").oninput=()=>{ const v=clean($("#p2In").value.trim()); S.st.names[1]=v||"Player 2"; try{ localStorage.setItem("pg-p2",v); }catch(e){} };
+// Who's playing page
+let pickMode="cpu"; try{ pickMode=localStorage.getItem("pg-mode")||"cpu"; }catch(e){}
+if(!["cpu","pass","p2p"].includes(pickMode)) pickMode="cpu";
+function renderPlayers(){
+  document.querySelectorAll("#modes .mode").forEach(b=>b.classList.toggle("on",b.dataset.m===pickMode));
+  $("#p2Wrap").classList.toggle("hidden",pickMode!=="pass"); $("#cpuWrap").classList.toggle("hidden",pickMode!=="cpu");
+  $("#btnNext").classList.toggle("hidden",pickMode==="p2p"); $("#p2pWrap").classList.toggle("hidden",pickMode!=="p2p");
+  $("#p1Lab").textContent = pickMode==="p2p" ? "Your name" : "Player 1";
+  document.querySelectorAll("[data-d]").forEach(b=>b.classList.toggle("on",+b.dataset.d===S.diff));
+}
+document.querySelectorAll("#modes .mode").forEach(b=>b.onclick=()=>{ SFX.unlock(); pickMode=b.dataset.m; try{ localStorage.setItem("pg-mode",pickMode); }catch(e){} SFX.scratch(.12); renderPlayers(); });
+$("#btnNext").onclick=()=>startLocal(pickMode);
+$("#p2In").oninput=()=>{ try{ localStorage.setItem("pg-p2",clean($("#p2In").value.trim())); }catch(e){} coverName(); };
+$("#nameIn").oninput=()=>{ try{ localStorage.setItem("pg-name",clean($("#nameIn").value.trim())); }catch(e){} coverName(); };
+$("#btnClose").onclick=()=>show("cover");
+// the cover
+const COVERS=["#b8352b","#2c5aa0","#2f7d4f","#6b3f8f","#d48a1c","#2b2b2b"];
+function setCover(c){ $("#cover").style.setProperty("--cv",c); document.querySelector('meta[name="theme-color"]').setAttribute("content",c);
+  document.querySelectorAll("#swatches .sw").forEach(b=>b.classList.toggle("on",b.dataset.c===c)); }
+COVERS.forEach(c=>{ const b=document.createElement("button"); b.className="sw"; b.dataset.c=c; b.style.background=c; b.setAttribute("aria-label","Cover colour");
+  b.onclick=e=>{ e.stopPropagation(); setCover(c); try{ localStorage.setItem("pg-cover",c); }catch(_){} SFX.pop(); }; $("#swatches").appendChild(b); });
+try{ setCover(localStorage.getItem("pg-cover")||COVERS[0]); }catch(e){ setCover(COVERS[0]); }
+function coverName(){ const a=clean($("#nameIn").value.trim()), b=clean($("#p2In").value.trim()); $("#coverName").textContent = a&&b&&pickMode==="pass" ? `${a} & ${b}` : (a||""); }
+$("#cover").onclick=e=>{ if(e.target.closest("button")) return; SFX.unlock(); renderPlayers(); show("players"); };
+$("#btnUpd").addEventListener("click",e=>e.stopPropagation());
 $("#btnHost").onclick=async()=>{
   SFX.unlock(); if(roomState!=="ok") return;
   S.myName=getName(); S.host=true;
@@ -896,11 +989,12 @@ $("#btnHost").onclick=async()=>{
   ok=ok===true; $("#btnHost").disabled=false; updRoomNote();
   if(!ok){ $("#roomNote").textContent="Couldn't open a game just now. Try again in a moment."; return; }
   $("#lobbyTitle").textContent="Your game"; $("#lobbyCode").textContent=S.code;
-  $("#lobbyNote").textContent="On the other phone, open this page, tap Join a game and write in this code.";
+  $("#lobbyNote").textContent="Tap Share invite to send the link, or on the other phone open Paper Games, choose Two phones, tap Join a game and write in this code.";
+  $("#btnShare").classList.remove("hidden"); $("#shareNote").textContent="";
   show("lobby"); sync();
 };
-$("#btnJoin").onclick=()=>{ $("#joinNote").textContent=""; show("join"); setTimeout(()=>$("#codeIn").focus(),50); };
-$("#btnJoinBack").onclick=()=>show("home");
+$("#btnJoin").onclick=()=>{ $("#joinNote").textContent=""; if(inviteCode && $("#codeIn").value===inviteCode){ inviteCode=""; $("#inviteNote").classList.add("hidden"); $("#btnJoinGo").click(); show("join"); return; } show("join"); setTimeout(()=>$("#codeIn").focus(),50); };
+$("#btnJoinBack").onclick=()=>show("players");
 $("#btnJoinGo").onclick=async()=>{
   SFX.unlock();
   const c=$("#codeIn").value.toUpperCase().replace(/[^A-Z]/g,"");
@@ -910,6 +1004,7 @@ $("#btnJoinGo").onclick=async()=>{
   if(!ok){ $("#joinNote").textContent="Couldn't join just now. Try again in a moment."; return; }
   $("#lobbyTitle").textContent="Joining…"; $("#lobbyCode").textContent=S.code;
   $("#lobbyNote").textContent="Waiting for the host's phone…";
+  $("#btnShare").classList.add("hidden"); $("#shareNote").textContent="";
   show("lobby"); sync();
 };
 $("#codeIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#btnJoinGo").click(); });
@@ -919,7 +1014,21 @@ $("#btnQuit").onclick=leave;
 $("#btnContents").onclick=()=>act({t:"menu"});
 $("#btnAgain").onclick=()=>act({t:"next"});
 $("#btnSound").onclick=()=>{ SFX.toggle(); $("#btnSound").textContent=SFX.isOn()?"🔊 sound on":"🔇 sound off"; };
-document.querySelectorAll("#diffRow .pill").forEach(b=>b.onclick=()=>{ S.diff=+b.dataset.d; try{ localStorage.setItem("pg-diff",S.diff); }catch(e){} renderMenu(); });
+document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{ S.diff=+b.dataset.d; try{ localStorage.setItem("pg-diff",S.diff); }catch(e){} renderPlayers(); if(S.st&&screen==="menu") renderMenu(); });
+// Share a hosted game: the link opens Paper Games with the code filled in
+function inviteLink(){ return location.origin+location.pathname+"?join="+S.code; }
+$("#btnShare").onclick=async()=>{ SFX.unlock();
+  const url=inviteLink(), text=`Play Paper Games with me! Open the link, write your name and tap Join. Game code: ${S.code}`;
+  try{ if(navigator.share){ await navigator.share({title:"Paper Games",text,url}); return; } }catch(e){ if(e&&e.name==="AbortError") return; }
+  try{ await navigator.clipboard.writeText(text+" "+url); $("#shareNote").textContent="Invite link copied. Paste it into a message."; }
+  catch(e){ $("#shareNote").textContent="Send this link: "+url; } };
+// Opened from an invite link
+let inviteCode=""; try{ const q=new URLSearchParams(location.search).get("join"); if(q&&/^[A-Za-z]{4}$/.test(q)) inviteCode=q.toUpperCase(); }catch(e){}
+if(inviteCode){
+  try{ const u=new URL(location.href); u.searchParams.delete("join"); history.replaceState(null,"",u.pathname+u.search+u.hash); }catch(e){}
+  pickMode="p2p"; $("#codeIn").value=inviteCode;
+  $("#inviteNote").textContent=`You've been invited to game ${inviteCode}. Write your name and tap Join a game.`; $("#inviteNote").classList.remove("hidden");
+}
 document.querySelectorAll("#sizeRow .pill").forEach(b=>b.onclick=()=>{ if(S.mode==="p2p"&&!S.host) return; S.st.dots=+b.dataset.s; try{ localStorage.setItem("pg-dots",S.st.dots); }catch(e){} if(S.mode==="p2p"){ S.st.seq++; pushPresence(); } renderMenu(); });
 $("#peekIn").onchange=()=>$("#wordIn").classList.toggle("secret",!$("#peekIn").checked);
 $("#btnSetWord").onclick=()=>{ const w=cleanWord($("#wordIn").value); if(!w){ $("#setNote").textContent="Use letters only: at least 2, up to 20 including spaces."; return; }
@@ -930,9 +1039,10 @@ $("#btnShuffle").onclick=()=>{ S.myFleet=randomFleet(); SFX.scratch(.15); render
 $("#btnReady").onclick=()=>{ if(S.myFleet) act({t:"fleet",ships:S.myFleet}); };
 // keyboard for hangman on computers
 addEventListener("keydown",e=>{ if(screen!=="game"||!S.st||S.st.game!=="hang"||e.target.tagName==="INPUT") return; const k=e.key.toUpperCase(); if(/^[A-Z]$/.test(k)){ const b=[...$("#keys").children].find(x=>x.textContent===k); if(b&&!b.disabled) b.click(); } });
-try{ const n=localStorage.getItem("pg-name")||localStorage.getItem("pp-name"); if(n) $("#nameIn").value=n; }catch(e){}
+try{ const n=localStorage.getItem("pg-name")||localStorage.getItem("pp-name"); if(n) $("#nameIn").value=n; const n2=localStorage.getItem("pg-p2"); if(n2) $("#p2In").value=n2; }catch(e){}
 
-buildTitle(); buildToc();
+buildTitle(); buildToc(); buildStickers(); renderPlayers(); coverName();
+if(inviteCode){ screen="players"; $("#cover").classList.add("hidden"); $("#players").classList.remove("hidden"); }
 initRoom();
 </script>
 </body>
